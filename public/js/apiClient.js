@@ -1,7 +1,7 @@
 /**
  * UNCOVER - Backend API Client
- * Secure communication with Firebase Cloud Functions (/api/research & /api/health)
- * Features resilient multi-candidate endpoint resolution for local emulator & production.
+ * Secure communication with Firebase Cloud Functions & Render Backend (/api/research & /api/health)
+ * Features resilient multi-candidate endpoint resolution for local emulator, VS Code Live Server, and production.
  */
 
 import { APP_CONFIG } from './config.js';
@@ -16,27 +16,35 @@ function getCandidateBaseUrls() {
     return [cachedWorkingBaseUrl];
   }
 
-  const primary = APP_CONFIG.apiBaseUrl ? APP_CONFIG.apiBaseUrl.replace(/\/$/, '') : '';
+  const renderBase = (APP_CONFIG.renderBackendUrl || "https://uncover-backend-d8tn.onrender.com/api").replace(/\/$/, "");
   const candidates = [];
 
-  if (primary) candidates.push(primary);
-
-  // In production (Vercel, custom domain), NEVER target localhost or local IPv4
+  // 1. In production (Vercel, custom domain)
+  // Use relative '/api' first (proxied by vercel.json rewrite to Render), then direct Render URL as fallback
   if (!APP_CONFIG.isLocal) {
-    if (!candidates.includes("/api")) candidates.push("/api");
-    const liveRenderBase = "https://uncover-backend-d8tn.onrender.com/api";
-    if (!candidates.includes(liveRenderBase)) candidates.push(liveRenderBase);
+    candidates.push("/api");
+    if (!candidates.includes(renderBase)) candidates.push(renderBase);
     return candidates;
   }
 
-  // Fallbacks for local emulator & standalone server (Local development only)
+  // 2. In local development (Live Server on 5500, localhost:3000, etc.)
+  // Priority:
+  // (a) Local Firebase Functions Emulator (127.0.0.1 IPv4 & localhost)
   const localV4 = "http://127.0.0.1:5001/uncover-multi-agent/us-central1/api";
   const localHost = "http://localhost:5001/uncover-multi-agent/us-central1/api";
-  const localStandalone = "http://127.0.0.1:5055/api";
+  candidates.push(localV4);
+  candidates.push(localHost);
 
-  if (!candidates.includes(localV4)) candidates.push(localV4);
-  if (!candidates.includes(localHost)) candidates.push(localHost);
-  if (!candidates.includes(localStandalone)) candidates.push(localStandalone);
+  // (b) Local Standalone Express Server (5055 & 5001)
+  const localStandalone = "http://127.0.0.1:5055/api";
+  const localExpress5001 = "http://127.0.0.1:5001/api";
+  candidates.push(localStandalone);
+  candidates.push(localExpress5001);
+
+  // (c) Deployed Render Backend (enables local VS Code Live Server on 5500 to work immediately!)
+  if (!candidates.includes(renderBase)) candidates.push(renderBase);
+
+  // (d) Relative '/api' (for local environments with an active proxy, e.g. firebase serve)
   if (!candidates.includes("/api")) candidates.push("/api");
 
   return candidates;
@@ -71,8 +79,16 @@ export async function callResearchApi(step, query, depth = "standard", inputData
         })
       });
 
-      // If we got a response from the server, this endpoint is reachable!
-      cachedWorkingBaseUrl = baseUrl;
+      // If the candidate returns 405 (Method Not Allowed) or 404 (Not Found) without an UNCOVER error code,
+      // it is a static file server (e.g. VS Code Live Server) that does not implement the API.
+      // Skip it gracefully and continue to the next candidate!
+      if (response.status === 405 || response.status === 404) {
+        const checkResult = await response.json().catch(() => ({}));
+        if (!checkResult.code || response.status === 405) {
+          console.warn(`[API Client] Candidate ${endpoint} returned HTTP ${response.status}. Skipping to next candidate.`);
+          continue;
+        }
+      }
 
       const result = await response.json().catch(() => ({}));
 
@@ -85,15 +101,23 @@ export async function callResearchApi(step, query, depth = "standard", inputData
         throw err;
       }
 
+      // If we got a successful response (200 OK), remember this working base URL!
+      cachedWorkingBaseUrl = baseUrl;
       return result.data;
 
     } catch (error) {
-      if (error.code) {
-        // This is a valid application-level response from the backend (e.g. 503 MISSING_API_SECRETS or 400 INVALID_QUERY)
+      if (error.code && error.code !== "BACKEND_ERROR") {
+        // This is a valid application-level response from the actual UNCOVER backend
+        // (e.g. 503 MISSING_API_SECRETS, 400 INVALID_QUERY, 429 RATE_LIMITED, 500 PIPELINE_ERROR)
         throw error;
       }
 
-      // Network-level connection failure for this candidate URL
+      // If cached URL failed, clear the cache
+      if (cachedWorkingBaseUrl === baseUrl) {
+        cachedWorkingBaseUrl = null;
+      }
+
+      // Network-level connection failure or skipped non-API host
       lastNetworkError = error;
     }
   }
@@ -101,7 +125,7 @@ export async function callResearchApi(step, query, depth = "standard", inputData
   // If ALL candidates failed with network errors
   const testedEndpoints = candidateBases.map(b => `${b}/research`).join(", ");
   const networkErr = new Error(
-    `Failed to connect to UNCOVER backend. Tested endpoints: [${testedEndpoints}]. Ensure Firebase Cloud Functions emulator is running ('npx firebase-tools emulators:start --only functions --project uncover-multi-agent').`
+    `Failed to connect to UNCOVER backend. Tested endpoints: [${testedEndpoints}].`
   );
   networkErr.code = "BACKEND_UNREACHABLE";
   networkErr.cause = lastNetworkError;

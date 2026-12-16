@@ -10,10 +10,10 @@
   position: sticky;
   top: 0;
   z-index: 100;
-  background-color: rgba(255, 253, 248, 0.94);
+  background-color: rgba(243, 238, 229, 0.94);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--color-brown-border);
+  border-bottom: 1.5px solid var(--color-pencil-border);
   transition: all var(--transition-normal);
 }
 
@@ -85,7 +85,7 @@
   left: var(--space-3);
   right: var(--space-3);
   height: 2px;
-  background-color: var(--color-blue-baby);
+  background-color: var(--color-acid-lime);
   border-radius: var(--radius-full);
 }
 
@@ -164,56 +164,57 @@
   transform: translateY(1px);
 }
 
-/* Primary Button (Dominant Brown) */
+/* Primary Button (Deep Ink + Acid Lime) */
 .btn-primary {
-  background-color: var(--color-brown-primary);
-  color: var(--color-cream-ivory);
-  border-color: var(--color-brown-primary);
+  background-color: var(--color-deep-ink);
+  color: var(--color-acid-lime);
+  border-color: var(--color-deep-ink);
   box-shadow: var(--shadow-subtle);
 }
 
 .btn-primary:hover {
-  background-color: var(--color-brown-dark);
-  border-color: var(--color-brown-dark);
+  background-color: #273E50;
+  border-color: #273E50;
   color: #FFFFFF;
   box-shadow: var(--shadow-card);
 }
 
-/* Secondary Button (Cream / Outlined) */
+/* Secondary Button (Crisp Paper / Outlined) */
 .btn-secondary {
-  background-color: var(--color-cream-ivory);
-  color: var(--color-brown-dark);
-  border-color: var(--color-brown-secondary);
+  background-color: #FFFFFF;
+  color: var(--color-deep-ink);
+  border-color: var(--color-pencil-border);
 }
 
 .btn-secondary:hover {
-  background-color: var(--color-cream-base);
-  border-color: var(--color-brown-primary);
-  color: var(--color-brown-dark);
+  background-color: var(--color-warm-paper);
+  border-color: var(--color-deep-ink);
+  color: var(--color-deep-ink);
 }
 
-/* Accent Button (10% Baby Blue for subtle highlight actions) */
+/* Accent Button (Acid Lime Signal) */
 .btn-accent {
-  background-color: var(--color-blue-pale);
-  color: var(--color-brown-dark);
-  border: 1px solid var(--color-blue-baby);
+  background-color: var(--color-acid-lime);
+  color: var(--color-deep-ink);
+  border: 1px solid var(--color-deep-ink);
+  font-weight: 700;
 }
 
 .btn-accent:hover {
-  background-color: var(--color-blue-baby);
-  color: var(--color-brown-dark);
+  background-color: var(--color-accent-lime-hover);
+  color: var(--color-deep-ink);
 }
 
 /* Outline Minimal Button */
 .btn-outline {
   background: transparent;
-  color: var(--color-brown-dark);
-  border-color: var(--color-brown-border);
+  color: var(--color-deep-ink);
+  border-color: var(--color-pencil-border);
 }
 
 .btn-outline:hover {
-  background-color: var(--color-brown-tint);
-  border-color: var(--color-brown-secondary);
+  background-color: var(--color-warm-paper);
+  border-color: var(--color-deep-ink);
 }
 
 /* Button Sizes */
@@ -507,9 +508,9 @@
    ========================================================================== */
 .site-footer {
   margin-top: auto;
-  background-color: var(--color-brown-dark);
-  color: var(--color-cream-base);
-  border-top: 1px solid var(--color-brown-primary);
+  background-color: var(--color-deep-ink);
+  color: var(--color-warm-paper);
+  border-top: 2px solid var(--color-acid-lime);
   padding: var(--space-12) 0 var(--space-6) 0;
 }
 

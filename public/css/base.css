@@ -19,8 +19,8 @@ body {
   font-family: var(--font-body);
   font-size: var(--text-base);
   line-height: 1.6;
-  color: var(--color-brown-dark);
-  background-color: var(--color-cream-base);
+  color: var(--color-ink-primary);
+  background-color: var(--color-paper);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -29,22 +29,22 @@ body {
 /* Headings */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading);
-  color: var(--color-brown-dark);
-  line-height: 1.25;
+  color: var(--color-ink-primary);
+  line-height: 1.2;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 
-h1 { font-size: var(--text-4xl); }
-h2 { font-size: var(--text-3xl); }
-h3 { font-size: var(--text-2xl); }
-h4 { font-size: var(--text-xl); }
-h5 { font-size: var(--text-lg); }
-h6 { font-size: var(--text-base); }
+h1 { font-size: var(--text-4xl); font-weight: 800; }
+h2 { font-size: var(--text-3xl); font-weight: 700; }
+h3 { font-size: var(--text-2xl); font-weight: 700; }
+h4 { font-size: var(--text-xl); font-weight: 600; }
+h5 { font-size: var(--text-lg); font-weight: 600; }
+h6 { font-size: var(--text-base); font-weight: 600; }
 
 p {
   margin-bottom: var(--space-4);
-  color: var(--color-brown-light);
+  color: var(--color-ink-secondary);
 }
 
 p:last-child {
@@ -52,25 +52,25 @@ p:last-child {
 }
 
 a {
-  color: var(--color-brown-primary);
+  color: var(--color-deep-ink);
   text-decoration: none;
   transition: color var(--transition-fast);
 }
 
 a:hover {
-  color: var(--color-blue-deep);
+  color: var(--color-accent-blue);
 }
 
-/* Focus outline with Baby Blue */
+/* Focus outline */
 :focus-visible {
-  outline: 2px solid var(--color-blue-baby);
+  outline: 2px solid var(--color-accent-lime);
   outline-offset: 2px;
 }
 
 /* Custom Selection */
 ::selection {
-  background-color: var(--color-blue-baby);
-  color: var(--color-brown-dark);
+  background-color: var(--color-accent-lime);
+  color: var(--color-deep-ink);
 }
 
 /* Scrollbar */
@@ -98,6 +98,40 @@ a:hover {
   max-width: var(--container-max);
   margin-left: auto;
   margin-right: auto;
+  padding-left: var(--space-6);
+  padding-right: var(--space-6);
+}
+
+/* Editorial Hand-drawn Annotations & Notes (Caveat) */
+.hand-annotation {
+  font-family: var(--font-handwriting);
+  color: var(--color-accent-blue);
+  font-size: 1.2rem;
+  line-height: 1.2;
+  display: inline-block;
+  user-select: none;
+}
+
+.hand-annotation.pencil {
+  color: var(--color-pencil-grey);
+}
+
+.hand-annotation.red {
+  color: #C62828;
+}
+
+.hand-annotation.green {
+  color: #1B5E20;
+}
+
+/* Subtle Notebook Paper Background Pattern */
+.bg-notebook-paper {
+  background-color: var(--color-paper);
+  background-image: 
+    linear-gradient(var(--color-paper-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-paper-grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
   padding-left: var(--space-6);
   padding-right: var(--space-6);
 }
@@ -153,3 +187,98 @@ a:hover {
     padding-right: var(--space-4);
   }
 }
+
+/* ==========================================================================
+   THE ANNOTATED RESEARCH STUDIO - HANDWRITTEN ANNOTATIONS & UTILITIES
+   ========================================================================== */
+.font-handwriting {
+  font-family: var(--font-handwriting);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.hand-annotation {
+  font-family: var(--font-handwriting);
+  font-size: 1.25rem;
+  line-height: 1.2;
+  display: inline-block;
+  position: relative;
+  letter-spacing: 0.01em;
+}
+
+.hand-annotation-lime {
+  color: #556B12;
+  background: var(--color-accent-lime-tint);
+  padding: 1px 6px;
+  border-radius: var(--radius-xs);
+}
+
+.hand-annotation-blue {
+  color: #2F6C8E;
+}
+
+.hand-annotation-coral {
+  color: var(--color-coral-signal);
+}
+
+.hand-annotation-violet {
+  color: var(--color-violet-signal);
+}
+
+.hand-annotation-pencil,
+.hand-annotation-grey {
+  color: var(--color-muted-grey);
+}
+
+.hand-annotation-ink {
+  color: var(--color-deep-ink);
+}
+
+.hand-annotation-green {
+  color: var(--status-verified-accent);
+}
+
+.hand-annotation-red {
+  color: var(--status-disputed-accent);
+}
+
+.bg-notebook-paper {
+  background-color: var(--color-paper);
+  background-image: 
+    linear-gradient(var(--color-paper-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-paper-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Contrast Dark Panel */
+.dark-panel {
+  background: var(--color-deep-ink);
+  color: #FFFFFF;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dark-panel h1,
+.dark-panel h2,
+.dark-panel h3,
+.dark-panel h4 {
+  color: #FFFFFF;
+}
+
+.dark-panel p {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* Accessible Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+

@@ -1,52 +1,107 @@
 /**
  * UNCOVER - Design System Tokens
- * Strict Brand Distribution: 60% Brown | 30% Cream | 10% Baby Blue
+ * Visual Identity & Animation-Driven Investigative Studio
+ * 
+ * Consistent Studio Palette:
+ * - Deep Ink: #172B3A (text, dark panels, contrast sections, primary surfaces)
+ * - Acid Lime: #D7F36A (discoveries, highlighted findings, key interactive elements)
+ * - Warm Paper: #F3EEE5 (primary light background canvas)
+ * - Coral Signal: #FF7058 (contradictions, conflict markers, warning states)
+ * - Evidence Blue: #77B7D9 (evidence, source connections, research information)
+ * - Violet Signal: #A69AE8 (analysis, agent activity, AI-related stages)
+ * - Muted Grey: #8C918F (secondary information, inactive states, subtle borders)
  */
 
 :root {
-  /* 60% BROWN PALETTE */
-  --color-brown-dark: #38251E;       /* Deep mahogany brown, dominant framing & deep text */
-  --color-brown-primary: #654332;    /* Warm signature brown, primary surfaces & buttons */
-  --color-brown-secondary: #896750;  /* Earthy secondary brown, borders, subtle text, tags */
-  --color-brown-light: #4A3329;      /* Medium dark brown for card headers */
-  --color-brown-tint: rgba(101, 67, 50, 0.08); /* Transparent brown tint for zebra & highlights */
-  --color-brown-border: rgba(101, 67, 50, 0.18);
-  --color-brown-border-hover: rgba(101, 67, 50, 0.35);
+  /* CORE PALETTE */
+  --color-deep-ink: #172B3A;
+  --color-acid-lime: #D7F36A;
+  --color-warm-paper: #F3EEE5;
+  --color-coral-signal: #FF7058;
+  --color-evidence-blue: #77B7D9;
+  --color-violet-signal: #A69AE8;
+  --color-muted-grey: #8C918F;
 
-  /* 30% CREAM PALETTE */
-  --color-cream-base: #F5EBDD;       /* Warm editorial paper cream */
-  --color-cream-ivory: #FFFDF8;      /* Clean ivory for readable cards & reading canvas */
-  --color-cream-subtle: #FAF4EB;     /* Off-ivory surface background */
-  --color-cream-border: rgba(245, 235, 221, 0.4);
-  --color-cream-muted: #E2D3C0;      /* Slightly darker cream for subtle separators */
+  /* EDITORIAL CANVAS TOKENS */
+  --color-paper: #F3EEE5;
+  --color-paper-card: #FFFFFF;
+  --color-paper-warm: #EBE5DC;
+  --color-paper-subtle: #E6DFD4;
+  --color-paper-muted: #D8D1C4;
+  --color-paper-grid: rgba(23, 43, 58, 0.05);
 
-  /* 10% BABY BLUE ACCENT PALETTE (Active states, small icons, links, progress indicators) */
-  --color-blue-baby: #A9D5E8;        /* Vivid signature baby blue accent */
-  --color-blue-pale: #DCECF2;        /* Pale baby blue for subtle pill backgrounds */
-  --color-blue-deep: #78B3CD;        /* Darker baby blue for high contrast text on pale blue */
-  --color-blue-glow: rgba(169, 213, 232, 0.25);
+  /* INK & TEXT TOKENS */
+  --color-ink-primary: #172B3A;
+  --color-ink-secondary: #3B4D5B;
+  --color-pencil-grey: #8C918F;
+  --color-pencil-light: #A4A9A7;
+  --color-pencil-border: rgba(23, 43, 58, 0.12);
+  --color-pencil-border-hover: rgba(23, 43, 58, 0.32);
 
-  /* STATUS SPECIFIC ACCENTS (Harmonized within Brown/Cream/Blue scheme) */
-  --status-verified-bg: #E8F4EC;
-  --status-verified-text: #205933;
-  --status-verified-border: #99CCA7;
+  /* SIGNAL & ACCENT TOKENS */
+  --color-accent-lime: #D7F36A;
+  --color-accent-lime-hover: #C5E550;
+  --color-accent-lime-tint: rgba(215, 243, 106, 0.2);
+  
+  --color-accent-coral: #FF7058;
+  --color-accent-coral-hover: #E8573E;
+  --color-accent-coral-tint: rgba(255, 112, 88, 0.16);
+  
+  --color-accent-blue: #77B7D9;
+  --color-accent-blue-hover: #5EA5CB;
+  --color-accent-blue-soft: rgba(119, 183, 217, 0.16);
+  --color-accent-blue-border: #9BCBE5;
 
-  --status-partially-bg: #F7EEDB;
-  --status-partially-text: #6A4E1B;
-  --status-partially-border: #D8B97E;
+  --color-accent-violet: #A69AE8;
+  --color-accent-violet-hover: #8F81DE;
+  --color-accent-violet-soft: rgba(166, 154, 232, 0.18);
+  --color-accent-violet-border: #C4BCF2;
 
-  --status-disputed-bg: #FBECEB;
-  --status-disputed-text: #7D2622;
-  --status-disputed-border: #DF9B97;
+  /* BACKWARD-COMPATIBLE ALIASES FOR COMPONENTS */
+  --color-brown-dark: #172B3A;
+  --color-brown-primary: #273E50;
+  --color-brown-secondary: #8C918F;
+  --color-brown-light: #3B4D5B;
+  --color-brown-tint: rgba(23, 43, 58, 0.04);
+  --color-brown-border: rgba(23, 43, 58, 0.12);
+  --color-brown-border-hover: rgba(23, 43, 58, 0.28);
+  --color-cream-base: #F3EEE5;
+  --color-cream-ivory: #FFFDF9;
+  --color-cream-subtle: #EBE5DC;
+  --color-cream-border: rgba(23, 43, 58, 0.08);
+  --color-cream-muted: #D8D1C4;
+  --color-blue-baby: #77B7D9;
+  --color-blue-pale: rgba(119, 183, 217, 0.16);
+  --color-blue-deep: #244358;
+  --color-blue-glow: rgba(119, 183, 217, 0.25);
 
-  --status-unverified-bg: #F0EDE8;
-  --status-unverified-text: #595048;
-  --status-unverified-border: #C8BEB3;
+  /* STATUS ACCENTS (Mapped to Palette) */
+  --status-verified-bg: rgba(215, 243, 106, 0.22);
+  --status-verified-text: #172B3A;
+  --status-verified-border: #BBDD4D;
+  --status-verified-accent: #6C8417;
+
+  --status-partially-bg: rgba(166, 154, 232, 0.18);
+  --status-partially-text: #41357A;
+  --status-partially-border: #A69AE8;
+  --status-partially-accent: #7866D8;
+
+  --status-disputed-bg: rgba(255, 112, 88, 0.15);
+  --status-disputed-text: #962514;
+  --status-disputed-border: #FF7058;
+  --status-disputed-accent: #E04D34;
+
+  --status-unverified-bg: rgba(140, 145, 143, 0.16);
+  --status-unverified-text: #4E5452;
+  --status-unverified-border: #8C918F;
+  --status-unverified-accent: #6C7270;
 
   /* TYPOGRAPHY */
-  --font-heading: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-body: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, Monaco, monospace;
+  --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-heading: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'JetBrains Mono', monospace;
+  --font-handwriting: 'Caveat', cursive, sans-serif;
 
   /* FONT SIZES */
   --text-xs: 0.75rem;     /* 12px */
@@ -74,25 +129,27 @@
   --space-20: 5rem;    /* 80px */
 
   /* BORDER RADII */
-  --radius-xs: 4px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
+  --radius-xs: 3px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
   --radius-lg: 16px;
   --radius-xl: 24px;
   --radius-full: 9999px;
 
   /* ELEVATION & SHADOWS */
-  --shadow-subtle: 0 2px 8px rgba(56, 37, 30, 0.05);
-  --shadow-card: 0 4px 16px rgba(56, 37, 30, 0.08);
-  --shadow-float: 0 8px 28px rgba(56, 37, 30, 0.12);
-  --shadow-glow-blue: 0 0 0 3px rgba(169, 213, 232, 0.45);
+  --shadow-subtle: 0 1px 3px rgba(23, 43, 58, 0.05), 0 1px 2px rgba(23, 43, 58, 0.03);
+  --shadow-sm: 0 2px 6px rgba(23, 43, 58, 0.06);
+  --shadow-md: 0 4px 16px rgba(23, 43, 58, 0.08);
+  --shadow-lg: 0 12px 32px rgba(23, 43, 58, 0.12);
+  --shadow-lime: 0 4px 16px rgba(215, 243, 106, 0.35);
 
-  /* TRANSITIONS */
-  --transition-fast: 150ms ease-in-out;
-  --transition-normal: 250ms ease-in-out;
-  --transition-smooth: 400ms cubic-bezier(0.16, 1, 0.3, 1);
+  /* TRANSITIONS & MOTION TIMINGS */
+  --transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-normal: 250ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-slow: 450ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-bounce: 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  /* CONTAINER WIDTHS */
+  /* LAYOUT */
   --container-max: 1200px;
-  --container-narrow: 900px;
+  --container-narrow: 880px;
 }

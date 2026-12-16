@@ -22,6 +22,12 @@ export const APP_CONFIG = {
     bluePale: "#DCECF2"
   },
 
+  // Centralized Deployed Render Backend URL
+  renderBackendUrl: "https://uncover-backend-d8tn.onrender.com/api",
+
+  // Local Firebase Cloud Functions Emulator URL
+  localEmulatorUrl: "http://127.0.0.1:5001/uncover-multi-agent/us-central1/api",
+
   // Environment Detection
   get isLocal() {
     if (typeof window === "undefined") return true;
@@ -32,13 +38,13 @@ export const APP_CONFIG = {
   // Backend API URL (Smart Dynamic Resolver for Local Emulator & Production)
   get apiBaseUrl() {
     if (typeof window === "undefined") {
-      return "http://127.0.0.1:5001/uncover-multi-agent/us-central1/api";
+      return this.localEmulatorUrl;
     }
 
     // 1. Local development (Live Server on 5500, npm start on 3000, etc.)
     // Always use 127.0.0.1 to guarantee IPv4 connection to the Functions emulator on Windows
     if (this.isLocal) {
-      return "http://127.0.0.1:5001/uncover-multi-agent/us-central1/api";
+      return this.localEmulatorUrl;
     }
 
     // 2. Production (Vercel, custom domain): use clean relative path '/api' (proxied to Render backend)
