@@ -1,32 +1,31 @@
 /**
- * UNCOVER - Research Studio Workspace Styles
- * Palette: Warm Cream (#F7F6F2), Deep Charcoal (#242522), Electric Blue (#426BFF),
- * Sky Blue (#B9D8F5), Warm Yellow (#FFD66B), Coral (#FF927D), Lavender (#C8B5F0), Mint (#B9DCC4)
+ * UNCOVER - Research Workspace Styles (Light & Dark Mode Complete)
  */
 
 .workspace-body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  color: var(--color-charcoal);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
 }
 
 .workspace-container {
   flex: 1;
-  max-width: 920px;
+  max-width: 900px;
   margin: 0 auto;
   padding-top: var(--space-8);
   padding-bottom: var(--space-16);
 }
 
 /* ==========================================================================
-   1. STUDIO INQUIRY HEADER
+   1. INQUIRY CONSOLE HEADER
    ========================================================================== */
 .workspace-inquiry-header {
-  background: #FFFFFF;
-  border: 2.5px solid var(--color-charcoal);
+  background: var(--bg-surface);
+  border: 2px solid var(--border-strong);
   border-radius: var(--radius-lg);
-  margin-bottom: var(--space-6);
+  margin-bottom: var(--space-5);
   box-shadow: var(--shadow-pixel-md);
   overflow: hidden;
 }
@@ -37,9 +36,13 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 10px 20px;
+  padding: 10px 18px;
   background: var(--color-sky-blue);
-  border-bottom: 2px solid var(--color-charcoal);
+  border-bottom: 2px solid var(--border-strong);
+}
+
+[data-theme="dark"] .studio-chrome-bar {
+  background: var(--bg-surface-2);
 }
 
 .workspace-badge-row {
@@ -48,24 +51,40 @@
   gap: var(--space-2);
 }
 
+.workspace-controls-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.elapsed-timer-chip {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  padding: 3px 9px;
+}
+
 .studio-inquiry-body {
-  padding: var(--space-6);
+  padding: var(--space-5) var(--space-6);
 }
 
 .workspace-inquiry-title {
   font-family: var(--font-display);
-  font-size: clamp(1.5rem, 3vw, 2.15rem);
+  font-size: clamp(1.35rem, 2.8vw, 1.95rem);
   font-weight: 800;
-  color: var(--color-charcoal);
+  color: var(--text-primary);
   line-height: 1.25;
-  margin-bottom: var(--space-5);
-  letter-spacing: -0.03em;
+  margin-bottom: var(--space-4);
 }
 
 .workspace-progress-track {
-  height: 12px;
-  background: var(--color-cream);
-  border: 2px solid var(--color-charcoal);
+  height: 11px;
+  background: var(--bg-surface-2);
+  border: 2px solid var(--border-strong);
   border-radius: var(--radius-full);
   overflow: hidden;
   margin-bottom: 8px;
@@ -73,13 +92,8 @@
 
 .workspace-progress-fill {
   height: 100%;
-  background: linear-gradient(90deg,
-    var(--color-research-blue),
-    var(--color-warm-yellow),
-    var(--color-lavender),
-    var(--color-mint)
-  );
-  transition: width 380ms cubic-bezier(0.16, 1, 0.3, 1);
+  background: linear-gradient(90deg, var(--accent-blue), var(--color-warm-yellow), var(--color-mint));
+  transition: width 320ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .workspace-progress-label-row {
@@ -90,12 +104,43 @@
 }
 
 /* ==========================================================================
-   2. FOUR AGENT STATIONS
+   2. LIVE RESULTS PREVIEW STRIP
+   ========================================================================== */
+.live-preview-strip {
+  background: var(--bg-surface);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  margin-bottom: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: fadeIn 220ms ease;
+}
+
+.preview-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.preview-source-chip {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  background: var(--bg-surface-2);
+  color: var(--text-primary);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 3px 9px;
+}
+
+/* ==========================================================================
+   3. FOUR AGENT STATIONS
    ========================================================================== */
 .agents-timeline-container {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
   margin-bottom: var(--space-6);
 }
 
@@ -103,46 +148,46 @@
   display: flex;
   align-items: flex-start;
   gap: var(--space-4);
-  background: #FFFFFF;
-  border: 2.5px solid var(--color-charcoal);
-  border-left-width: 8px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 2px solid var(--border-strong);
+  border-left-width: 7px;
   border-radius: var(--radius-md);
   padding: var(--space-4) var(--space-5);
   box-shadow: var(--shadow-pixel-sm);
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast), opacity var(--transition-fast);
+  transition: transform var(--transition-fast), opacity var(--transition-fast), background-color 220ms ease;
 }
 
-.station-blue { border-left-color: var(--color-research-blue); }
-.station-yellow { border-left-color: var(--color-warm-yellow); }
-.station-lavender { border-left-color: var(--color-lavender); }
-.station-mint { border-left-color: var(--color-mint); }
+.station-blue {
+  border-left-color: var(--color-research-blue);
+}
+
+.station-yellow {
+  border-left-color: var(--color-warm-yellow);
+}
+
+.station-lavender {
+  border-left-color: var(--color-lavender);
+}
+
+.station-mint {
+  border-left-color: var(--color-mint);
+}
 
 .agent-timeline-row.state-pending {
-  opacity: 0.72;
-  background: var(--color-cream);
+  opacity: 0.68;
+  background: var(--bg-surface-2);
   box-shadow: none;
 }
 
 .agent-timeline-row.state-running {
   opacity: 1;
-  background: #FFFFFF;
-  transform: translate(-2px, -2px);
+  transform: translate(-1px, -2px);
   box-shadow: var(--shadow-pixel-md);
-}
-
-.station-blue.state-running { background: rgba(185, 216, 245, 0.25); }
-.station-yellow.state-running { background: rgba(255, 214, 107, 0.22); }
-.station-lavender.state-running { background: rgba(200, 181, 240, 0.24); }
-.station-mint.state-running { background: rgba(185, 220, 196, 0.25); }
-
-.agent-timeline-row.state-completed {
-  opacity: 1;
-  background: #FFFFFF;
 }
 
 .agent-timeline-row.state-failed {
   opacity: 1;
-  background: rgba(255, 146, 125, 0.2);
   border-left-color: var(--color-coral);
 }
 
@@ -150,40 +195,43 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex-shrink: 0;
 }
 
 .agent-step-num {
   width: 28px;
-  height: 24px;
-  border-radius: 6px;
-  background: var(--color-cream);
-  border: 1.5px solid var(--color-charcoal);
+  height: 22px;
+  border-radius: 5px;
+  background: var(--bg-surface-2);
+  border: 1.5px solid var(--border-strong);
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-pixel);
-  font-size: 10px;
-  color: var(--color-charcoal);
+  font-size: 9.5px;
+  color: var(--text-primary);
 }
 
 .state-running .agent-step-num {
   background: var(--color-warm-yellow);
+  color: #242522;
   animation: pulseSoft 1.5s infinite;
 }
 
 .state-completed .agent-step-num {
   background: var(--color-mint);
+  color: #242522;
 }
 
 .state-failed .agent-step-num {
   background: var(--color-coral);
+  color: #242522;
 }
 
 .mini-agent-svg {
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
 }
 
 .agent-timeline-main {
@@ -200,34 +248,21 @@
   margin-bottom: 4px;
 }
 
-.agent-title-group {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
 .agent-title {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 1.12rem;
-  color: var(--color-charcoal);
-}
-
-.agent-role {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--color-ink-secondary);
+  font-size: 1.06rem;
+  color: var(--text-primary);
 }
 
 .agent-status-tag {
   font-family: var(--font-pixel);
-  font-size: 10px;
-  padding: 4px 10px;
-  border-radius: 6px;
-  border: 1.5px solid var(--color-charcoal);
-  background: var(--color-cream);
-  color: var(--color-charcoal);
+  font-size: 9.5px;
+  padding: 3px 9px;
+  border-radius: 5px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-surface-2);
+  color: var(--text-primary);
 }
 
 .state-running .agent-status-tag {
@@ -237,47 +272,43 @@
 
 .state-completed .agent-status-tag {
   background: var(--color-mint);
-  color: #1A432B;
+  color: #173B25;
 }
 
 .state-failed .agent-status-tag {
   background: var(--color-coral);
-  color: var(--color-charcoal);
+  color: #242522;
 }
 
 .agent-msg-line {
   font-size: var(--text-sm);
-  color: var(--color-ink-secondary);
-  margin-bottom: 10px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
 }
 
 .activity-toggle-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: var(--color-cream);
-  border: 1.5px solid var(--color-charcoal);
+  background: var(--bg-surface-2);
+  border: 1.5px solid var(--border-strong);
   border-radius: 6px;
-  padding: 4px 10px;
+  padding: 3px 10px;
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
-  color: var(--color-charcoal);
+  color: var(--text-primary);
   cursor: pointer;
 }
 
-.activity-toggle-btn:hover {
-  background: var(--color-warm-yellow);
-}
-
 .agent-activity-box {
-  margin-top: 10px;
-  background: var(--color-charcoal);
-  color: var(--color-cream);
-  border: 2px solid var(--color-charcoal);
+  margin-top: 8px;
+  background: var(--bg-code-box);
+  color: var(--text-code-box);
+  border: 1.5px solid var(--border-strong);
   border-radius: 8px;
   padding: 10px 12px;
-  max-height: 170px;
+  max-height: 150px;
   overflow-y: auto;
 }
 
@@ -286,24 +317,24 @@
   flex-direction: column;
   gap: 4px;
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 11px;
 }
 
 .log-entry {
   line-height: 1.45;
-  color: #E6E3D9;
+  color: var(--text-code-box);
 }
 
 /* ==========================================================================
-   3. COMPLETION BANNER
+   4. COMPLETION BANNER
    ========================================================================== */
 .dossier-completion-card {
   background: var(--color-warm-yellow);
-  border: 2.5px solid var(--color-charcoal);
+  border: 2px solid var(--border-strong);
   border-radius: var(--radius-lg);
-  padding: var(--space-6);
+  padding: var(--space-5) var(--space-6);
   box-shadow: var(--shadow-pixel-lg);
-  animation: fadeIn 300ms ease;
+  animation: fadeIn 260ms ease;
 }
 
 @media (max-width: 640px) {
@@ -311,6 +342,7 @@
     flex-direction: column;
     gap: var(--space-3);
   }
+
   .agent-station-avatar {
     flex-direction: row;
   }

@@ -1,20 +1,15 @@
 /**
- * UNCOVER - Design System Tokens
- * Playful Digital Research Universe & Retro-Editorial Studio
- *
- * Core Palette:
- * - Warm Cream: #F7F6F2 (primary canvas)
- * - Deep Charcoal: #242522 (ink, crisp borders, dark contrast sections)
- * - Electric Research Blue: #426BFF (primary action, research discovery)
- * - Sky Blue: #B9D8F5 (evidence, source cards, soft highlights)
- * - Warm Yellow: #FFD66B (fact-checker, discoveries, CTA highlights)
- * - Coral: #FF927D (contradictions, alerts, document accents)
- * - Lavender: #C8B5F0 (conflict analyst, analytical states)
- * - Mint: #B9DCC4 (verified findings, report synthesis)
+ * UNCOVER - Design System Tokens (Light & Complete Dark Theme)
+ * Light Palette:
+ * - Cream: #F7F6F2 | Charcoal: #242522 | Blue: #426BFF
+ * - Sky: #B9D8F5 | Yellow: #FFD66B | Coral: #FF927D | Lavender: #C8B5F0 | Mint: #B9DCC4
+ * Dark Palette:
+ * - Background: #171923 | Surface: #222635 | Secondary Surface: #2C3345
+ * - Primary Text: #F5F3EC | Secondary Text: #B8BDCA | Accent Blue: #8BA8FF | Borders: #394153
  */
 
 :root {
-  /* CORE CODEDEX-INSPIRED RESEARCH PALETTE */
+  /* CORE BRAND PALETTE */
   --color-cream: #F7F6F2;
   --color-charcoal: #242522;
   --color-research-blue: #426BFF;
@@ -24,25 +19,41 @@
   --color-lavender: #C8B5F0;
   --color-mint: #B9DCC4;
 
-  /* EXTENDED SURFACE & INK TOKENS */
-  --color-paper: #F7F6F2;
-  --color-paper-card: #FFFFFF;
-  --color-paper-warm: #EFECE4;
-  --color-paper-subtle: #E6E3D9;
+  /* SEMANTIC THEME SURFACES & TEXT (LIGHT DEFAULT) */
+  --bg-canvas: #F7F6F2;
+  --bg-surface: #FFFFFF;
+  --bg-surface-2: #EFECE4;
+  --bg-surface-tinted: #F1EFE8;
+  --bg-hero-accent: #EBF2FC;
+  --bg-code-box: #242522;
+  --text-code-box: #F7F6F2;
+
+  --text-primary: #242522;
+  --text-secondary: #4B4D47;
+  --text-muted: #6E7068;
+
+  --accent-blue: #426BFF;
+  --accent-blue-hover: #2E54DB;
+  --border-strong: #242522;
+  --border-subtle: rgba(36, 37, 34, 0.16);
+  --shadow-ink: #242522;
+
+  /* COMPATIBILITY TOKENS */
+  --color-paper: var(--bg-canvas);
+  --color-paper-card: var(--bg-surface);
+  --color-paper-warm: var(--bg-surface-2);
+  --color-paper-subtle: var(--bg-surface-2);
   --color-paper-muted: #D8D4C8;
-  --color-paper-grid: rgba(36, 37, 34, 0.055);
-
-  --color-ink-primary: #242522;
-  --color-ink-secondary: #4B4D47;
-  --color-pencil-grey: #6E7068;
+  --color-ink-primary: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-pencil-grey: var(--text-muted);
   --color-pencil-light: #9B9D95;
-  --color-pencil-border: rgba(36, 37, 34, 0.18);
-  --color-pencil-border-strong: #242522;
-  --color-pencil-border-hover: rgba(36, 37, 34, 0.45);
+  --color-pencil-border: var(--border-subtle);
+  --color-pencil-border-strong: var(--border-strong);
+  --color-pencil-border-hover: var(--border-strong);
 
-  /* ALIASES & ACCENT TOKENS */
-  --color-deep-ink: #242522;
-  --color-warm-paper: #F7F6F2;
+  --color-deep-ink: var(--text-primary);
+  --color-warm-paper: var(--bg-canvas);
   --color-acid-lime: #FFD66B;
   --color-accent-lime: #FFD66B;
   --color-accent-lime-hover: #F5C54E;
@@ -50,46 +61,43 @@
 
   --color-coral-signal: #FF927D;
   --color-accent-coral: #FF927D;
-  --color-accent-coral-hover: #F27962;
   --color-accent-coral-tint: rgba(255, 146, 125, 0.24);
 
-  --color-evidence-blue: #426BFF;
-  --color-accent-blue: #426BFF;
-  --color-accent-blue-hover: #2E54DB;
-  --color-accent-blue-soft: rgba(185, 216, 245, 0.55);
+  --color-evidence-blue: var(--accent-blue);
+  --color-accent-blue: var(--accent-blue);
+  --color-accent-blue-hover: var(--accent-blue-hover);
+  --color-accent-blue-soft: rgba(185, 216, 245, 0.45);
   --color-accent-blue-border: #8EBBE8;
-  --color-blue-accent: #426BFF;
+  --color-blue-accent: var(--accent-blue);
 
   --color-violet-signal: #C8B5F0;
   --color-accent-violet: #C8B5F0;
-  --color-accent-violet-hover: #B49CE8;
   --color-accent-violet-soft: rgba(200, 181, 240, 0.35);
   --color-accent-violet-border: #9F85DC;
 
-  --color-mint-soft: rgba(185, 220, 196, 0.45);
-  --color-mint-border: #7EB892;
+  --color-mint-soft: rgba(185, 220, 196, 0.42);
+  --color-mint-border: #68A87E;
+  --color-muted-grey: var(--text-muted);
 
-  --color-muted-grey: #6E7068;
-
-  /* LEGACY COMPONENT COMPATIBILITY ALIASES */
-  --color-brown-dark: #242522;
-  --color-brown-primary: #426BFF;
-  --color-brown-secondary: #6E7068;
-  --color-brown-light: #4B4D47;
-  --color-brown-tint: rgba(36, 37, 34, 0.05);
-  --color-brown-border: rgba(36, 37, 34, 0.16);
-  --color-brown-border-hover: #242522;
-  --color-cream-base: #F7F6F2;
-  --color-cream-ivory: #FFFFFF;
-  --color-cream-subtle: #EFECE4;
-  --color-cream-border: rgba(36, 37, 34, 0.12);
-  --color-cream-muted: #E6E3D9;
+  /* LEGACY ALIASES FOR EXISTING CONTROLLERS */
+  --color-brown-dark: var(--text-primary);
+  --color-brown-primary: var(--accent-blue);
+  --color-brown-secondary: var(--text-secondary);
+  --color-brown-light: var(--text-secondary);
+  --color-brown-tint: var(--bg-surface-2);
+  --color-brown-border: var(--border-subtle);
+  --color-brown-border-hover: var(--border-strong);
+  --color-cream-base: var(--bg-canvas);
+  --color-cream-ivory: var(--bg-surface);
+  --color-cream-subtle: var(--bg-surface-2);
+  --color-cream-border: var(--border-subtle);
+  --color-cream-muted: var(--bg-surface-2);
   --color-blue-baby: #B9D8F5;
-  --color-blue-pale: rgba(185, 216, 245, 0.45);
-  --color-blue-deep: #2949B8;
-  --color-blue-glow: rgba(66, 107, 255, 0.25);
+  --color-blue-pale: rgba(185, 216, 245, 0.42);
+  --color-blue-deep: var(--accent-blue);
+  --color-blue-glow: rgba(66, 107, 255, 0.24);
 
-  /* STATUS ACCENTS (Mapped cleanly to Mint, Yellow, Coral, Lavender) */
+  /* STATUS ACCENTS */
   --status-verified-bg: rgba(185, 220, 196, 0.48);
   --status-verified-text: #1A432B;
   --status-verified-border: #68A87E;
@@ -119,16 +127,15 @@
   --font-handwriting: 'Caveat', cursive, sans-serif;
 
   /* FONT SIZES */
-  --text-xs: 0.75rem;     /* 12px */
-  --text-sm: 0.875rem;    /* 14px */
-  --text-base: 1rem;      /* 16px */
-  --text-lg: 1.125rem;    /* 18px */
-  --text-xl: 1.25rem;     /* 20px */
-  --text-2xl: 1.5rem;     /* 24px */
-  --text-3xl: 1.875rem;   /* 30px */
-  --text-4xl: 2.25rem;    /* 36px */
-  --text-5xl: 3rem;       /* 48px */
-  --text-hero: 4rem;      /* 64px */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+  --text-5xl: 3rem;
 
   /* SPACING SCALE */
   --space-1: 0.25rem;
@@ -151,26 +158,64 @@
   --radius-xl: 24px;
   --radius-full: 9999px;
 
-  /* RETRO-EDITORIAL HARD OFFSET & ELEVATION SHADOWS */
-  --shadow-pixel-sm: 3px 3px 0px #242522;
-  --shadow-pixel-md: 5px 5px 0px #242522;
-  --shadow-pixel-lg: 8px 8px 0px #242522;
+  /* SHADOWS */
+  --shadow-pixel-sm: 3px 3px 0px var(--shadow-ink);
+  --shadow-pixel-md: 5px 5px 0px var(--shadow-ink);
+  --shadow-pixel-lg: 7px 7px 0px var(--shadow-ink);
   --shadow-subtle: 0 2px 6px rgba(36, 37, 34, 0.06);
   --shadow-sm: 0 4px 12px rgba(36, 37, 34, 0.08);
-  --shadow-card: 4px 4px 0px rgba(36, 37, 34, 0.9);
-  --shadow-float: 6px 6px 0px #242522;
-  --shadow-md: 0 8px 24px rgba(36, 37, 34, 0.1);
-  --shadow-lg: 0 16px 40px rgba(36, 37, 34, 0.14);
-  --shadow-lime: 4px 4px 0px #242522;
-  --shadow-glow-blue: 0 0 0 4px rgba(66, 107, 255, 0.22);
+  --shadow-card: 4px 4px 0px var(--shadow-ink);
+  --shadow-float: 6px 6px 0px var(--shadow-ink);
+  --shadow-glow-blue: 0 0 0 3px rgba(66, 107, 255, 0.25);
 
   /* TRANSITIONS */
   --transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
   --transition-normal: 250ms cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-slow: 450ms cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-bounce: 480ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --transition-slow: 400ms cubic-bezier(0.16, 1, 0.3, 1);
 
   /* LAYOUT */
-  --container-max: 1240px;
-  --container-narrow: 920px;
+  --container-max: 1200px;
+  --container-narrow: 900px;
+}
+
+/* ==========================================================================
+   COMPLETE DARK THEME OVERRIDES
+   ========================================================================== */
+[data-theme="dark"] {
+  --bg-canvas: #171923;
+  --bg-surface: #222635;
+  --bg-surface-2: #2C3345;
+  --bg-surface-tinted: #1D212F;
+  --bg-hero-accent: #1E2538;
+  --bg-code-box: #0F1118;
+  --text-code-box: #F5F3EC;
+
+  --text-primary: #F5F3EC;
+  --text-secondary: #B8BDCA;
+  --text-muted: #939AA9;
+
+  --accent-blue: #8BA8FF;
+  --accent-blue-hover: #7093FA;
+  --border-strong: #394153;
+  --border-subtle: #394153;
+  --shadow-ink: #0B0D14;
+
+  --color-paper-muted: #394153;
+  --color-accent-blue-soft: rgba(139, 168, 255, 0.16);
+  --color-accent-coral-tint: rgba(255, 146, 125, 0.18);
+  --color-accent-violet-soft: rgba(200, 181, 240, 0.18);
+  --color-mint-soft: rgba(185, 220, 196, 0.18);
+  --color-blue-glow: rgba(139, 168, 255, 0.25);
+
+  --status-verified-bg: rgba(185, 220, 196, 0.2);
+  --status-verified-text: #B9DCC4;
+  --status-partially-bg: rgba(255, 214, 107, 0.2);
+  --status-partially-text: #FFD66B;
+  --status-disputed-bg: rgba(255, 146, 125, 0.22);
+  --status-disputed-text: #FFB4A5;
+  --status-unverified-bg: rgba(200, 181, 240, 0.22);
+  --status-unverified-text: #D7C7FA;
+
+  --shadow-subtle: 0 2px 8px rgba(0, 0, 0, 0.25);
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.3);
 }

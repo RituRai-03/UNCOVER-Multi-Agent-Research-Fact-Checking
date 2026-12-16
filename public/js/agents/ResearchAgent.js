@@ -26,7 +26,7 @@ export class ResearchAgent {
    * @returns {Promise<Object>} Structured research output
    */
   async execute(input, onProgress = () => { }) {
-    const { query, depth = "standard", sampleData = null } = input;
+    const { query, depth = "standard", sampleData = null, signal = null } = input;
 
     if (!query || typeof query !== "string" || !query.trim()) {
       throw new Error("[ResearchAgent] Valid research query string is required.");
@@ -75,27 +75,46 @@ export class ResearchAgent {
     }
 
     // =========================================================================
-    // 2. LIVE RESEARCH MODE (Firebase Cloud Functions: Tavily + Gemini)
+    // 2. LIVE RESEARCH MODE (Tavily + Gemini)
     // =========================================================================
-    log("Connecting to Firebase Cloud Functions backend...");
-    log(`Executing live Tavily web search (depth: ${depth})...`);
+    log("Searching sources...");
 
-    const result = await callResearchApi("research", query, depth, {});
+    const result = await callResearchApi("research", query, depth, {}, { signal });
 
     if (result.executionLog && Array.isArray(result.executionLog)) {
       result.executionLog.forEach(l => log(l));
     }
 
-    log(`Live research grounded: ${result.sources.length} sources indexed, ${result.extractedClaims.length} claims extracted.`);
+    if (result.isEmptyResult) {
+      return {
+        agentId: this.agentId,
+        agentName: this.name,
+        status: "EMPTY_RESULTS",
+        isEmptyResult: true,
+        emptyReason: result.emptyReason || "No matching web sources were found for this query.",
+        inputQuery: query,
+        depthLevel: depth,
+        generatedQueries: result.generatedQueries || [query],
+        sources: [],
+        topicImages: [],
+        extractedClaims: [],
+        executionLog,
+        timestamp: new Date().toISOString()
+      };
+    }
+
+    log(`Found ${(result.sources || []).length} sources and ${(result.extractedClaims || []).length} claims.`);
 
     return {
       agentId: this.agentId,
       agentName: this.name,
       status: "COMPLETED",
+      isEmptyResult: false,
       inputQuery: query,
       depthLevel: depth,
       generatedQueries: result.generatedQueries || [query],
       sources: result.sources || [],
+      topicImages: result.topicImages || [],
       extractedClaims: result.extractedClaims || [],
       executionLog,
       timestamp: new Date().toISOString()

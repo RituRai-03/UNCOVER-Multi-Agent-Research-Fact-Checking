@@ -1,18 +1,18 @@
 /**
  * UNCOVER - Homepage Controller
  * Handles inquiry submission, depth selection, char counter, demo mode toggle,
- * recent local investigations archive, and scroll-reveal animations.
+ * example topics, and Light/Dark theme switcher.
  */
 
 import { StorageService } from './storage.js';
+import { initThemeToggle } from './theme.js';
 
 document.addEventListener('DOMContentLoaded', () => {
+  initThemeToggle();
   initSearch();
   initDemoToggle();
   initExamplePills();
   initNavStartFocus();
-  renderRecentInvestigations();
-  initScrollReveals();
 });
 
 function initSearch() {
@@ -82,7 +82,7 @@ function initSearch() {
       submitBtn.disabled = true;
       submitBtn.classList.add('loading');
       const textSpan = submitBtn.querySelector('.btn-text');
-      if (textSpan) textSpan.textContent = 'Dispatching...';
+      if (textSpan) textSpan.textContent = 'Starting...';
     }
 
     const demoCheckbox = document.getElementById('demoModeCheckbox');
@@ -108,9 +108,6 @@ function initSearch() {
   }
 }
 
-/**
- * Demo Mode Toggle handling
- */
 function initDemoToggle() {
   const checkbox = document.getElementById('demoModeCheckbox');
   const label = document.getElementById('demoModeLabel');
@@ -127,15 +124,11 @@ function initDemoToggle() {
 
   function updateLabel(isDemo) {
     if (label) {
-      label.textContent = isDemo ? 'Demo Mode' : 'Live Research';
-      label.style.color = isDemo ? '#2949B8' : '#242522';
+      label.textContent = isDemo ? 'Demo' : 'Live';
     }
   }
 }
 
-/**
- * Clickable Example Quest Pills
- */
 function initExamplePills() {
   const pills = document.querySelectorAll('.scholar-example-pill');
   const input = document.getElementById('scholarSearchInput');
@@ -166,72 +159,6 @@ function initNavStartFocus() {
   if (!navBtn || !input) return;
 
   navBtn.addEventListener('click', () => {
-    setTimeout(() => input.focus(), 180);
+    setTimeout(() => input.focus(), 160);
   });
-}
-
-/**
- * Render up to 3 recent saved investigations cleanly from LocalStorage
- */
-function renderRecentInvestigations() {
-  const listEl = document.getElementById('recentResearchList');
-  if (!listEl) return;
-
-  const history = StorageService.getHistory();
-  if (!history || history.length === 0) return;
-
-  const topThree = history.slice(0, 3);
-  listEl.innerHTML = topThree.map(item => {
-    const isDemo = item.isDemo !== false;
-    const stats = item.stats || {};
-    const title = item.title || item.query || 'Investigation Dossier';
-    const verified = stats.verifiedCount ?? 0;
-    const disputed = stats.disputedCount ?? 0;
-
-    return `
-      <a href="report.html?id=${encodeURIComponent(item.id)}" class="recent-dossier-card">
-        <div class="recent-card-meta">
-          <span class="badge ${isDemo ? 'badge-blue' : 'badge-brown'}" style="font-size: 10px;">
-            ${isDemo ? 'DEMO' : 'LIVE'}
-          </span>
-          <span class="text-mono" style="font-size: 11px; color: var(--color-pencil-grey);">
-            ${verified} Verified &middot; ${disputed} Disputed
-          </span>
-        </div>
-        <h3 class="recent-card-title">${escapeHtml(title)}</h3>
-        <span class="recent-card-cta">Open Dossier &rarr;</span>
-      </a>
-    `;
-  }).join('');
-}
-
-function initScrollReveals() {
-  const elements = document.querySelectorAll('.reveal-on-scroll');
-  if (!elements.length) return;
-
-  if (typeof IntersectionObserver === 'undefined') {
-    elements.forEach(el => el.classList.add('is-visible'));
-    return;
-  }
-
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-visible');
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.12 });
-
-  elements.forEach(el => observer.observe(el));
-}
-
-function escapeHtml(str) {
-  if (!str) return '';
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
 }

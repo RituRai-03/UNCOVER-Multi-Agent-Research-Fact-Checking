@@ -31,7 +31,7 @@ export class FactCheckerAgent {
    * @returns {Promise<Object>} Structured verification output
    */
   async execute(input, onProgress = () => {}) {
-    const { query, depth = "standard", researchOutput, sampleData = null } = input;
+    const { query, depth = "standard", researchOutput, sampleData = null, signal = null } = input;
 
     if (!researchOutput || !Array.isArray(researchOutput.extractedClaims)) {
       throw new Error("[FactCheckerAgent] Research Agent output with extracted claims is required.");
@@ -79,13 +79,13 @@ export class FactCheckerAgent {
     }
 
     // =========================================================================
-    // 2. LIVE MODE PATH (Firebase Cloud Functions: Gemini AI)
+    // 2. LIVE MODE PATH (Gemini AI)
     // =========================================================================
-    log("Dispatching claims to Gemini AI for evidence-anchored verification...");
+    log("Verifying claims...");
 
     const result = await callResearchApi("factchecker", query, depth, {
       researchOutput
-    });
+    }, { signal });
 
     if (result.executionLog && Array.isArray(result.executionLog)) {
       result.executionLog.forEach(l => log(l));

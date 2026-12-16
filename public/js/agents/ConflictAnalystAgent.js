@@ -27,7 +27,7 @@ export class ConflictAnalystAgent {
    * @returns {Promise<Object>} Structured conflict output
    */
   async execute(input, onProgress = () => {}) {
-    const { query, depth = "standard", factCheckerOutput, researchOutput, sampleData = null } = input;
+    const { query, depth = "standard", factCheckerOutput, researchOutput, sampleData = null, signal = null } = input;
 
     if (!factCheckerOutput || !Array.isArray(factCheckerOutput.claims)) {
       throw new Error("[ConflictAnalystAgent] Fact-Checker output is required.");
@@ -63,14 +63,14 @@ export class ConflictAnalystAgent {
     }
 
     // =========================================================================
-    // 2. LIVE MODE PATH (Firebase Cloud Functions: Gemini AI)
+    // 2. LIVE MODE PATH (Gemini AI)
     // =========================================================================
-    log("Dispatching verification matrix to Gemini AI for cross-source discrepancy analysis...");
+    log("Analyzing evidence...");
 
     const result = await callResearchApi("conflict", query, depth, {
       factCheckerOutput,
       researchOutput
-    });
+    }, { signal });
 
     if (result.executionLog && Array.isArray(result.executionLog)) {
       result.executionLog.forEach(l => log(l));

@@ -1,16 +1,20 @@
 /**
  * UNCOVER - Research Workspace Controller
- * Minimal, academic progress timeline driving the 4 independent agents.
+ * Compact timeline driving 4 agents with elapsed timer, Cancel AbortController,
+ * empty-result handling, partial-result preservation, and Light/Dark theme.
  */
 
-import { MultiAgentOrchestrator, AgentStatus } from './orchestrator.js';
+import { MultiAgentOrchestrator } from './orchestrator.js';
 import { StorageService } from './storage.js';
 import { DEMO_DATASETS, getDemoDatasetById, findDemoDatasetByQuery } from './demoData.js';
 import { showToast } from './main.js';
+import { initThemeToggle } from './theme.js';
 
 let orchestrator;
-let currentInvestigationRecord = null;
 let autoRedirectTimer = null;
+let elapsedInterval = null;
+let pipelineStartMs = 0;
+let activeAbortController = null;
 
 // DOM References
 let inquiryQueryEl;
@@ -20,11 +24,15 @@ let progressFillEl;
 let currentPhaseLabelEl;
 let progressPercentLabelEl;
 let noticeContainer;
+let livePreviewBox;
 let dossierBanner;
 let viewReportBtn;
 let redirectCountdownMsg;
+let elapsedTimerBadge;
+let cancelPipelineBtn;
 
 document.addEventListener('DOMContentLoaded', () => {
+  initThemeToggle();
   initElements();
   initCollapsibleLogs();
   initOrchestrator();
@@ -39,104 +47,169 @@ function initElements() {
   currentPhaseLabelEl = document.getElementById('currentPhaseLabel');
   progressPercentLabelEl = document.getElementById('progressPercentLabel');
   noticeContainer = document.getElementById('workspaceNoticeContainer');
+  livePreviewBox = document.getElementById('livePreviewBox');
   dossierBanner = document.getElementById('dossierReadyBanner');
   viewReportBtn = document.getElementById('viewReportBtn');
   redirectCountdownMsg = document.getElementById('redirectCountdownMsg');
+  elapsedTimerBadge = document.getElementById('elapsedTimerBadge');
+  cancelPipelineBtn = document.getElementById('cancelPipelineBtn');
+
+  if (cancelPipelineBtn) {
+    cancelPipelineBtn.addEventListener('click', () => {
+      if (activeAbortController) {
+        activeAbortController.abort();
+      }
+      stopElapsedTimer();
+      cancelPipelineBtn.style.display = 'none';
+    });
+  }
 }
 
-/**
- * Handle collapsible activity log toggles
- */
+function startElapsedTimer() {
+  stopElapsedTimer();
+  pipelineStartMs = Date.now();
+  if (elapsedTimerBadge) elapsedTimerBadge.textContent = '0.0s';
+  elapsedInterval = setInterval(() => {
+    if (elapsedTimerBadge) {
+      const sec = ((Date.now() - pipelineStartMs) / 1000).toFixed(1);
+      elapsedTimerBadge.textContent = `${sec}s`;
+    }
+  }, 200);
+}
+
+function stopElapsedTimer() {
+  if (elapsedInterval) {
+    clearInterval(elapsedInterval);
+    elapsedInterval = null;
+  }
+}
+
 function initCollapsibleLogs() {
-  const toggleButtons = document.querySelectorAll('.activity-toggle-btn');
-  toggleButtons.forEach(btn => {
+  document.querySelectorAll('.activity-toggle-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const targetId = btn.getAttribute('data-toggle');
       const box = document.getElementById(targetId);
       const textSpan = btn.querySelector('.toggle-text');
       const arrowSpan = btn.querySelector('.toggle-arrow');
-
       if (!box) return;
 
       const isHidden = box.style.display === 'none';
-      if (isHidden) {
-        box.style.display = 'block';
-        if (textSpan) textSpan.textContent = 'Hide details';
-        if (arrowSpan) arrowSpan.innerHTML = '&utrif;';
-      } else {
-        box.style.display = 'none';
-        if (textSpan) textSpan.textContent = 'View details';
-        if (arrowSpan) arrowSpan.innerHTML = '&dtrif;';
-      }
+      box.style.display = isHidden ? 'block' : 'none';
+      if (textSpan) textSpan.textContent = isHidden ? 'Hide logs' : 'Logs';
+      if (arrowSpan) arrowSpan.innerHTML = isHidden ? '&utrif;' : '&dtrif;';
     });
   });
 }
 
-/**
- * Initialize Central Orchestrator & Event Listeners
- */
 function initOrchestrator() {
   orchestrator = new MultiAgentOrchestrator();
 
-  // 1. Pipeline State Change
   orchestrator.on('state_change', (summary) => {
     updateProgressUI(summary);
   });
 
-  // 2. Agent Start
   orchestrator.on('agent_start', ({ agentId, task }) => {
-    setAgentRowState(agentId, 'running', 'RUNNING', task || 'Processing empirical data...');
+    setAgentRowState(agentId, 'running', 'RUNNING', task || 'Processing...');
   });
 
-  // 3. Agent Progress Log
   orchestrator.on('agent_progress', ({ agentId, message }) => {
     appendAgentLog(agentId, message);
     updateAgentMessage(agentId, message);
   });
 
-  // 4. Agent Complete
   orchestrator.on('agent_complete', ({ agentId, output }) => {
-    setAgentRowState(agentId, 'completed', 'COMPLETED', `Completed at ${new Date().toLocaleTimeString()}`);
+    setAgentRowState(agentId, 'completed', 'COMPLETED', `Finished (${((Date.now() - pipelineStartMs) / 1000).toFixed(1)}s)`);
+    renderStagePreview(agentId, output);
   });
 
-  // 5. Final Pipeline Complete
-  orchestrator.on('pipeline_complete', (finalDossier) => {
-    currentInvestigationRecord = finalDossier;
+  orchestrator.on('empty_results', ({ query, reason }) => {
+    stopElapsedTimer();
+    if (cancelPipelineBtn) cancelPipelineBtn.style.display = 'none';
+    if (pipelineStatusBadgeEl) {
+      pipelineStatusBadgeEl.textContent = 'NO RESULTS';
+      pipelineStatusBadgeEl.className = 'badge badge-status-partially';
+    }
+    if (currentPhaseLabelEl) currentPhaseLabelEl.textContent = 'Search returned 0 sources.';
+    if (progressPercentLabelEl) progressPercentLabelEl.textContent = '0%';
+    if (progressFillEl) progressFillEl.style.width = '100%';
+    setAgentRowState('agent_research', 'completed', 'NO SOURCES', reason);
 
-    // Persist to storage
+    if (noticeContainer) {
+      noticeContainer.innerHTML = `
+        <div class="card" style="margin-bottom: var(--space-5); border-left: 6px solid var(--color-warm-yellow);">
+          <div class="badge badge-status-partially" style="margin-bottom: 8px;">EMPTY SEARCH RESULTS</div>
+          <h3 style="margin-bottom: 6px; font-size: var(--text-lg);">No sources matched your query</h3>
+          <p style="font-size: var(--text-sm); margin-bottom: var(--space-4);">
+            ${escapeHtml(reason)} Try shorter keywords, fewer constraints, or check spelling.
+          </p>
+          <div class="flex items-center gap-3" style="flex-wrap: wrap;">
+            <a href="index.html" class="btn btn-primary btn-sm">Refine Query</a>
+            <button type="button" class="btn btn-secondary btn-sm" id="retryLiveBtn">Retry Search</button>
+          </div>
+        </div>
+      `;
+      const retryBtn = document.getElementById('retryLiveBtn');
+      if (retryBtn) retryBtn.addEventListener('click', () => loadAndStartPipeline(true));
+    }
+  });
+
+  orchestrator.on('pipeline_complete', (finalDossier) => {
+    stopElapsedTimer();
+    if (cancelPipelineBtn) cancelPipelineBtn.style.display = 'none';
+
     StorageService.saveResearch(finalDossier);
     StorageService.setActiveResearch(finalDossier);
 
-    // Update UI
     if (pipelineStatusBadgeEl) {
       pipelineStatusBadgeEl.textContent = 'COMPLETED';
       pipelineStatusBadgeEl.className = 'badge badge-status-verified';
     }
     if (progressFillEl) progressFillEl.style.width = '100%';
     if (progressPercentLabelEl) progressPercentLabelEl.textContent = '100%';
-    if (currentPhaseLabelEl) currentPhaseLabelEl.textContent = 'Multi-agent corroboration and synthesis finished.';
+    if (currentPhaseLabelEl) currentPhaseLabelEl.textContent = 'Report ready.';
 
     revealDossierBanner(finalDossier);
-    showToast('✦ Research Dossier Complete!', 'info', 3000);
+    showToast('Research report complete', 'info', 2500);
   });
 
-  // 6. Error Handling
   orchestrator.on('error', ({ message, agentId }) => {
+    stopElapsedTimer();
+    if (cancelPipelineBtn) cancelPipelineBtn.style.display = 'none';
+
     if (agentId) {
-      setAgentRowState(agentId, 'failed', 'FAILED', `Error: ${message}`);
+      setAgentRowState(agentId, 'failed', 'FAILED', message);
     }
     if (pipelineStatusBadgeEl) {
       pipelineStatusBadgeEl.textContent = 'HALTED';
       pipelineStatusBadgeEl.className = 'badge badge-status-disputed';
     }
-    showToast(`Execution halted: ${message}`, 'warning', 4500);
   });
 }
 
-/**
- * Load parameters and execute pipeline
- */
-async function loadAndStartPipeline() {
+function renderStagePreview(agentId, output) {
+  if (!livePreviewBox || !output) return;
+
+  if (agentId === 'agent_research' && Array.isArray(output.sources) && output.sources.length > 0) {
+    livePreviewBox.style.display = 'flex';
+    const domains = output.sources.slice(0, 5).map(s => `<span class="preview-source-chip">${escapeHtml(s.publisher || s.title)}</span>`).join('');
+    livePreviewBox.innerHTML = `
+      <div class="text-mono" style="font-size: 11px; font-weight: 700;">LIVE PREVIEW &bull; ${output.sources.length} SOURCES &middot; ${(output.extractedClaims || []).length} CLAIMS</div>
+      <div class="preview-chips-row">${domains}</div>
+    `;
+  } else if (agentId === 'agent_factchecker' && output.stats) {
+    livePreviewBox.style.display = 'flex';
+    const st = output.stats;
+    const prevChips = livePreviewBox.querySelector('.preview-chips-row')?.outerHTML || '';
+    livePreviewBox.innerHTML = `
+      <div class="text-mono" style="font-size: 11px; font-weight: 700;">
+        VERIFICATION PREVIEW &bull; ${st.verified} Verified &middot; ${st.partiallyVerified} Partial &middot; ${st.disputed} Disputed
+      </div>
+      ${prevChips}
+    `;
+  }
+}
+
+async function loadAndStartPipeline(bypassCache = false) {
   const urlParams = new URLSearchParams(window.location.search);
   const queryParam = urlParams.get('query');
   const demoIdParam = urlParams.get('demoId');
@@ -145,149 +218,58 @@ async function loadAndStartPipeline() {
 
   const query = queryParam ? decodeURIComponent(queryParam).trim() : '';
 
-  // Clear notice & banner
   if (noticeContainer) noticeContainer.innerHTML = '';
+  if (livePreviewBox) livePreviewBox.style.display = 'none';
   if (dossierBanner) dossierBanner.style.display = 'none';
   resetAllRows();
 
-  // Validate Query Presence
   if (!query && !demoIdParam) {
+    if (cancelPipelineBtn) cancelPipelineBtn.style.display = 'none';
     if (noticeContainer) {
       noticeContainer.innerHTML = `
-        <div class="card" style="margin-bottom: var(--space-6); text-align: center; padding: var(--space-8);">
-          <h3 style="color: var(--color-brown-dark); margin-bottom: var(--space-2);">No Research Inquiry Entered</h3>
-          <p style="color: var(--color-brown-secondary); font-size: var(--text-sm); margin-bottom: var(--space-4);">
-            Please enter a research topic or question from the homepage search to initiate an investigation.
+        <div class="card" style="margin-bottom: var(--space-5); text-align: center; padding: var(--space-8);">
+          <h3 style="margin-bottom: var(--space-2);">No Research Inquiry Entered</h3>
+          <p style="font-size: var(--text-sm); margin-bottom: var(--space-4);">
+            Enter a claim or research question on the homepage to start an investigation.
           </p>
-          <a href="index.html" class="btn btn-primary btn-sm">Return to Search</a>
+          <a href="index.html" class="btn btn-primary btn-sm">Go to Search</a>
         </div>
       `;
     }
     return;
   }
 
-  // =========================================================================
-  // 1. LIVE MODE PATH (Firebase Cloud Functions: Tavily + Gemini)
-  // =========================================================================
+  // LIVE MODE
   if (!isDemo) {
     if (inquiryQueryEl) inquiryQueryEl.textContent = `"${query}"`;
     if (modeBadgeEl) {
-      modeBadgeEl.textContent = '● LIVE RESEARCH';
+      modeBadgeEl.textContent = 'LIVE RESEARCH';
       modeBadgeEl.className = 'badge badge-brown';
     }
+
+    activeAbortController = new AbortController();
+    if (cancelPipelineBtn) cancelPipelineBtn.style.display = 'inline-flex';
+    startElapsedTimer();
 
     try {
       await orchestrator.runInvestigation({
         query,
         depth: depthParam,
         isDemo: false,
-        sampleData: null
+        sampleData: null,
+        signal: activeAbortController.signal,
+        bypassCache
       });
     } catch (err) {
-      console.error('[Workspace] Live pipeline execution halted:', err);
-
-      if (pipelineStatusBadgeEl) {
-        pipelineStatusBadgeEl.textContent = err.code === 'MISSING_API_SECRETS' ? 'API KEYS NEEDED' : 'HALTED';
-        pipelineStatusBadgeEl.className = err.code === 'MISSING_API_SECRETS' ? 'badge badge-blue' : 'badge badge-status-disputed';
-      }
-
-      if (noticeContainer) {
-        if (err.code === 'MISSING_API_SECRETS') {
-          const missingKeys = (err.missing && err.missing.length > 0) ? err.missing.join(', ') : 'TAVILY_API_KEY, GEMINI_API_KEY';
-          noticeContainer.innerHTML = `
-            <div class="card" style="margin-bottom: var(--space-6); border-left: 4px solid var(--color-blue-accent); background: var(--color-cream-subtle); box-shadow: var(--shadow-sm);">
-              <div class="flex items-center justify-between" style="margin-bottom: var(--space-2); flex-wrap: wrap; gap: 8px;">
-                <span class="badge badge-blue">✦ BACKEND CONNECTED (EMULATOR ACTIVE)</span>
-                <span style="font-family: var(--font-mono); font-size: 11px; color: var(--color-brown-secondary);">SECRETS REQUIRED</span>
-              </div>
-              <h3 style="color: var(--color-brown-dark); margin-bottom: 6px; font-size: var(--text-base);">
-                Firebase Backend Active &mdash; API Keys Required for Live Web Grounding
-              </h3>
-              <p style="color: var(--color-brown-primary); font-size: var(--text-xs); line-height: 1.6; margin-bottom: var(--space-3);">
-                The Firebase Functions emulator responded successfully. However, live research requires API credentials to query the web and perform Gemini reasoning.
-              </p>
-              <div style="background: var(--color-cream-base); border: 1px solid var(--color-brown-border); border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: var(--space-4); font-family: var(--font-mono); font-size: 11px; color: var(--color-brown-dark);">
-                <div style="font-weight: 700; margin-bottom: 4px; color: var(--color-brown-dark);">Missing API Credentials: <span style="color: var(--status-disputed-text);">${escapeHtml(missingKeys)}</span></div>
-                <div style="color: var(--color-brown-secondary); margin-bottom: 4px;">To enable live web search &amp; Gemini AI locally, create <code>functions/.env.local</code>:</div>
-                <div style="background: rgba(0,0,0,0.04); padding: 6px 10px; border-radius: 4px; margin-top: 4px;">
-                  TAVILY_API_KEY=tvly-your-tavily-key<br>
-                  GEMINI_API_KEY=AIzaSy-your-gemini-key
-                </div>
-              </div>
-              <div class="flex items-center gap-3" style="flex-wrap: wrap;">
-                <a href="workspace.html?query=${encodeURIComponent(query)}&demo=true" class="btn btn-secondary btn-sm" style="font-size: 12px;">
-                  ✦ Run Demo Mode (Instant)
-                </a>
-                <button class="btn btn-outline btn-sm" onclick="location.reload()" style="font-size: 12px;">
-                  Retry
-                </button>
-                <a href="index.html" class="btn btn-outline btn-sm" style="font-size: 12px;">
-                  &larr; New Search
-                </a>
-              </div>
-            </div>
-          `;
-        } else if (err.code === 'BACKEND_UNREACHABLE') {
-          noticeContainer.innerHTML = `
-            <div class="card" style="margin-bottom: var(--space-6); border-left: 4px solid var(--status-disputed-border); background: var(--status-disputed-bg);">
-              <div class="flex items-center justify-between" style="margin-bottom: var(--space-2); flex-wrap: wrap; gap: 8px;">
-                <span class="badge badge-status-disputed">BACKEND UNREACHABLE</span>
-                <span style="font-family: var(--font-mono); font-size: 11px; color: var(--status-disputed-text);">CONNECTION ERROR</span>
-              </div>
-              <h3 style="color: var(--status-disputed-text); margin-bottom: 6px; font-size: var(--text-base);">
-                Cannot Connect to Firebase Cloud Functions
-              </h3>
-              <p style="color: var(--color-brown-dark); font-size: var(--text-xs); line-height: 1.6; margin-bottom: var(--space-3);">
-                The frontend could not connect to <code>http://127.0.0.1:5001</code>. If running locally, ensure the Firebase Functions emulator is active.
-              </p>
-              <div style="background: var(--color-cream-base); border: 1px solid var(--color-brown-border); border-radius: var(--radius-sm); padding: 8px 12px; margin-bottom: var(--space-4); font-family: var(--font-mono); font-size: 11px; color: var(--color-brown-dark);">
-                Start emulator: <code>npx firebase-tools emulators:start --only functions --project uncover-multi-agent</code>
-              </div>
-              <div class="flex items-center gap-3" style="flex-wrap: wrap;">
-                <a href="workspace.html?query=${encodeURIComponent(query)}&demo=true" class="btn btn-secondary btn-sm" style="font-size: 12px;">
-                  ✦ Run Demo Mode (Instant)
-                </a>
-                <button class="btn btn-outline btn-sm" onclick="location.reload()" style="font-size: 12px;">
-                  Retry
-                </button>
-                <a href="index.html" class="btn btn-outline btn-sm" style="font-size: 12px;">
-                  &larr; New Search
-                </a>
-              </div>
-            </div>
-          `;
-        } else {
-          noticeContainer.innerHTML = `
-            <div class="card" style="margin-bottom: var(--space-6); border-left: 4px solid var(--status-disputed-border); background: var(--status-disputed-bg);">
-              <div class="flex items-center justify-between" style="margin-bottom: var(--space-2); flex-wrap: wrap; gap: 8px;">
-                <span class="badge badge-status-disputed">PIPELINE EXECUTION HALTED</span>
-                <span style="font-family: var(--font-mono); font-size: 11px; color: var(--status-disputed-text);">${err.code || 'ERROR'}</span>
-              </div>
-              <h3 style="color: var(--status-disputed-text); margin-bottom: 6px; font-size: var(--text-base);">${escapeHtml(err.message || 'Pipeline halted')}</h3>
-              <div class="flex items-center gap-3" style="flex-wrap: wrap; margin-top: var(--space-4);">
-                <a href="workspace.html?query=${encodeURIComponent(query)}&demo=true" class="btn btn-secondary btn-sm" style="font-size: 12px;">
-                  ✦ Run in Demo Mode Instead
-                </a>
-                <button class="btn btn-outline btn-sm" onclick="location.reload()" style="font-size: 12px;">
-                  Retry
-                </button>
-                <a href="index.html" class="btn btn-outline btn-sm" style="font-size: 12px;">
-                  &larr; New Search
-                </a>
-              </div>
-            </div>
-          `;
-        }
-      }
+      handleLiveError(err, query);
+    } finally {
+      activeAbortController = null;
     }
     return;
   }
 
-  // =========================================================================
-  // 2. DEMO MODE PATH (Verified Reference Datasets)
-  // =========================================================================
+  // DEMO MODE
   let sampleData = null;
-
   if (demoIdParam) {
     sampleData = getDemoDatasetById(demoIdParam);
   } else if (query) {
@@ -296,102 +278,174 @@ async function loadAndStartPipeline() {
     sampleData = DEMO_DATASETS[0];
   }
 
-  // If in Demo mode but query is completely unmapped
   if (!sampleData && query) {
     if (inquiryQueryEl) inquiryQueryEl.textContent = `"${query}"`;
     if (modeBadgeEl) {
-      modeBadgeEl.textContent = '✦ DEMO MODE';
+      modeBadgeEl.textContent = 'DEMO MODE';
       modeBadgeEl.className = 'badge badge-blue';
     }
-
-    if (noticeContainer) {
-      noticeContainer.innerHTML = `
-        <div class="card" style="margin-bottom: var(--space-6); background: var(--color-cream-subtle); border: 1.5px solid var(--color-brown-border);">
-          <div class="flex items-center justify-between" style="margin-bottom: var(--space-2); flex-wrap: wrap; gap: 8px;">
-            <span class="badge badge-blue">✦ DEMO ENVIRONMENT</span>
-            <span style="font-family: var(--font-mono); font-size: 11px; color: var(--color-brown-secondary);">SELECT VERIFIED BENCHMARK</span>
-          </div>
-          <h3 style="color: var(--color-brown-dark); margin-bottom: 4px; font-size: var(--text-base);">
-            Choose a Verified Demonstration Scenario
-          </h3>
-          <p style="color: var(--color-brown-secondary); font-size: var(--text-xs); line-height: 1.5; margin-bottom: var(--space-4);">
-            Demo Mode runs on authentic pre-compiled empirical literature. No dataset matches "<em>${escapeHtml(query)}</em>". Select a verified scenario below:
-          </p>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px;">
-            <a href="workspace.html?demoId=demo_ai_education&demo=true" class="btn btn-secondary btn-sm" style="text-align: left; justify-content: flex-start; padding: 10px 12px;">
-              <div>
-                <div style="font-size: 10px; color: var(--color-brown-primary); font-weight: 700;">EDUCATION & AI</div>
-                <div style="font-size: 12px; font-weight: 600;">Generative AI in Education</div>
-              </div>
-            </a>
-            <a href="workspace.html?demoId=demo_solar_capacity_2024&demo=true" class="btn btn-secondary btn-sm" style="text-align: left; justify-content: flex-start; padding: 10px 12px;">
-              <div>
-                <div style="font-size: 10px; color: var(--color-brown-primary); font-weight: 700;">ENERGY & CLIMATE</div>
-                <div style="font-size: 12px; font-weight: 600;">Global Solar 2 TW Milestone</div>
-              </div>
-            </a>
-            <a href="workspace.html?demoId=demo_social_media_attention&demo=true" class="btn btn-secondary btn-sm" style="text-align: left; justify-content: flex-start; padding: 10px 12px;">
-              <div>
-                <div style="font-size: 10px; color: var(--color-brown-primary); font-weight: 700;">COGNITIVE SCIENCE</div>
-                <div style="font-size: 12px; font-weight: 600;">Social Media & Attention Span</div>
-              </div>
-            </a>
-            <a href="workspace.html?demoId=demo_quantum_supremacy&demo=true" class="btn btn-secondary btn-sm" style="text-align: left; justify-content: flex-start; padding: 10px 12px;">
-              <div>
-                <div style="font-size: 10px; color: var(--color-brown-primary); font-weight: 700;">TECH & PHYSICS</div>
-                <div style="font-size: 12px; font-weight: 600;">Quantum Advantage Status</div>
-              </div>
-            </a>
-          </div>
-        </div>
-      `;
-    }
+    renderDemoSelectorNotice(query);
     return;
   }
 
-  const activeQuery = sampleData.query;
-  if (inquiryQueryEl) inquiryQueryEl.textContent = `"${activeQuery}"`;
+  if (inquiryQueryEl) inquiryQueryEl.textContent = `"${sampleData.query}"`;
   if (modeBadgeEl) {
-    modeBadgeEl.textContent = '✦ DEMO DATASET';
+    modeBadgeEl.textContent = 'DEMO DATASET';
     modeBadgeEl.className = 'badge badge-blue';
   }
+  startElapsedTimer();
 
   try {
     await orchestrator.runInvestigation({
-      query: activeQuery,
+      query: sampleData.query,
       depth: depthParam,
       isDemo: true,
       sampleData
     });
   } catch (err) {
-    console.error('[Workspace] Demo orchestration error:', err);
+    console.error('[Workspace] Demo error:', err);
+    stopElapsedTimer();
   }
 }
 
-/**
- * Update Progress Bar and Status based on Orchestrator summary
- */
+function handleLiveError(err, query) {
+  stopElapsedTimer();
+  if (cancelPipelineBtn) cancelPipelineBtn.style.display = 'none';
+
+  const isCancelled = err.code === 'REQUEST_CANCELLED';
+  const isSecrets = err.code === 'MISSING_API_SECRETS';
+  const partial = err.partialOutputs || null;
+
+  if (pipelineStatusBadgeEl) {
+    pipelineStatusBadgeEl.textContent = isCancelled ? 'CANCELLED' : (isSecrets ? 'API KEYS NEEDED' : 'HALTED');
+    pipelineStatusBadgeEl.className = isSecrets ? 'badge badge-blue' : 'badge badge-status-disputed';
+  }
+  if (currentPhaseLabelEl) {
+    currentPhaseLabelEl.textContent = isCancelled ? 'Investigation cancelled by user.' : (err.message || 'Pipeline halted.');
+  }
+
+  if (!noticeContainer) return;
+
+  const partialBtnHtml = (partial && partial.researchOutput && partial.researchOutput.sources.length > 0)
+    ? `<button type="button" id="openPartialBtn" class="btn btn-accent btn-sm">Inspect Partial Evidence (${partial.researchOutput.sources.length} Sources)</button>`
+    : '';
+
+  noticeContainer.innerHTML = `
+    <div class="card" style="margin-bottom: var(--space-5); border-left: 6px solid var(--color-coral);">
+      <div class="flex items-center justify-between" style="margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
+        <span class="badge ${isSecrets ? 'badge-blue' : 'badge-status-disputed'}">${isCancelled ? 'CANCELLED' : (err.code || 'ERROR')}</span>
+      </div>
+      <h3 style="margin-bottom: 6px; font-size: var(--text-base);">
+        ${isCancelled ? 'Research investigation cancelled.' : escapeHtml(err.message || 'Pipeline encountered an error.')}
+      </h3>
+      <p style="font-size: var(--text-xs); margin-bottom: var(--space-4);">
+        ${isSecrets ? 'Configure TAVILY_API_KEY and GEMINI_API_KEY on the backend or switch to Demo Mode.' : 'You can retry the request, open partial gathered evidence if available, or run an offline Demo benchmark.'}
+      </p>
+      <div class="flex items-center gap-3" style="flex-wrap: wrap;">
+        <button type="button" id="retryLiveBtn" class="btn btn-primary btn-sm">Retry Investigation</button>
+        ${partialBtnHtml}
+        <a href="workspace.html?query=${encodeURIComponent(query)}&demo=true" class="btn btn-secondary btn-sm">Try Demo Mode</a>
+        <a href="index.html" class="btn btn-outline btn-sm">New Search</a>
+      </div>
+    </div>
+  `;
+
+  const retryBtn = document.getElementById('retryLiveBtn');
+  if (retryBtn) retryBtn.addEventListener('click', () => loadAndStartPipeline(true));
+
+  const partialBtn = document.getElementById('openPartialBtn');
+  if (partialBtn && partial) {
+    partialBtn.addEventListener('click', () => {
+      const partialDossier = buildPartialDossier(query, partial);
+      StorageService.saveResearch(partialDossier);
+      StorageService.setActiveResearch(partialDossier);
+      window.location.href = `report.html?id=${encodeURIComponent(partialDossier.id)}`;
+    });
+  }
+}
+
+function buildPartialDossier(query, partial) {
+  const sources = partial.researchOutput.sources || [];
+  const claims = (partial.factCheckerOutput && partial.factCheckerOutput.claims) ||
+    (partial.researchOutput.extractedClaims || []).map(c => ({
+      ...c,
+      status: 'UNVERIFIED',
+      confidenceScore: 0.5,
+      rationale: 'Preserved from Stage 1 before downstream interruption.'
+    }));
+
+  const verified = claims.filter(c => c.status === 'VERIFIED');
+  const partiallyVerified = claims.filter(c => c.status === 'PARTIALLY_VERIFIED');
+  const disputed = claims.filter(c => c.status === 'DISPUTED');
+  const unverified = claims.filter(c => !['VERIFIED', 'PARTIALLY_VERIFIED', 'DISPUTED'].includes(c.status));
+
+  return {
+    id: 'partial_' + Date.now(),
+    isDemo: false,
+    demoLabel: 'PARTIAL LIVE RESULTS',
+    title: `Partial Investigation: ${query}`,
+    query,
+    category: 'Live Partial Recovery',
+    createdAt: new Date().toISOString(),
+    topicImages: partial.researchOutput.topicImages || [],
+    stats: {
+      sourcesCount: sources.length,
+      claimsTotal: claims.length,
+      verifiedCount: verified.length,
+      partiallyCount: partiallyVerified.length,
+      disputedCount: disputed.length,
+      unverifiedCount: unverified.length,
+      conflictsCount: 0,
+      confidenceScore: (partial.factCheckerOutput && partial.factCheckerOutput.stats && partial.factCheckerOutput.stats.overallConfidence) || 0
+    },
+    researchAgent: partial.researchOutput,
+    factCheckerAgent: { claims },
+    conflictAnalystAgent: { conflicts: [], consensusRating: 'MODERATE_DISPUTES' },
+    reportGeneratorAgent: {
+      dossierTitle: `Partial Investigation: ${query}`,
+      executiveSummary: `Partial results preserved from ${sources.length} retrieved sources after a downstream interruption.`,
+      keyFindings: claims.slice(0, 4).map(c => c.statement),
+      limitations: ['Investigation interrupted before final synthesis; showing only real retrieved sources and claims.'],
+      conclusion: 'Review the retrieved sources and claims below, or retry for full analysis.'
+    }
+  };
+}
+
+function renderDemoSelectorNotice(query) {
+  if (!noticeContainer) return;
+  noticeContainer.innerHTML = `
+    <div class="card" style="margin-bottom: var(--space-5);">
+      <span class="badge badge-blue" style="margin-bottom: 8px;">DEMO BENCHMARKS</span>
+      <h3 style="margin-bottom: 4px; font-size: var(--text-base);">Choose a Verified Demonstration Topic</h3>
+      <p style="font-size: var(--text-xs); margin-bottom: var(--space-4);">
+        Demo Mode uses authentic pre-verified benchmarks. Select one below or turn off Demo Mode for live search on "<em>${escapeHtml(query)}</em>":
+      </p>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px;">
+        <a href="workspace.html?demoId=demo_ai_education&demo=true" class="btn btn-secondary btn-sm">Generative AI in Education</a>
+        <a href="workspace.html?demoId=demo_solar_capacity_2024&demo=true" class="btn btn-secondary btn-sm">Global Solar 2 TW Milestone</a>
+        <a href="workspace.html?demoId=demo_social_media_attention&demo=true" class="btn btn-secondary btn-sm">Social Media &amp; Attention</a>
+      </div>
+    </div>
+  `;
+}
+
 function updateProgressUI(summary) {
   const step = summary.currentStep || 0;
   const pct = Math.min(Math.round((step / 4) * 100), 100);
 
-  if (progressFillEl) {
-    progressFillEl.style.width = `${Math.max(pct, 5)}%`;
-  }
-  if (progressPercentLabelEl) {
-    progressPercentLabelEl.textContent = `${pct}%`;
-  }
+  if (progressFillEl) progressFillEl.style.width = `${Math.max(pct, 5)}%`;
+  if (progressPercentLabelEl) progressPercentLabelEl.textContent = `${pct}%`;
 
-  const phaseLabels = [
-    'Initializing investigation...',
-    '01. Research Agent: Searching authoritative web evidence...',
-    '02. Fact-Checker Agent: Corroborating claims against source snippets...',
-    '03. Conflict Analyst: Identifying cross-source discrepancies...',
-    '04. Report Generator: Synthesizing final intelligence dossier...'
+  const honestStageLabels = [
+    'Searching sources...',
+    'Searching sources...',
+    'Verifying claims...',
+    'Analyzing evidence...',
+    'Preparing report...'
   ];
 
   if (currentPhaseLabelEl) {
-    currentPhaseLabelEl.textContent = phaseLabels[step] || 'Synthesizing report...';
+    currentPhaseLabelEl.textContent = honestStageLabels[step] || 'Preparing report...';
   }
 
   if (pipelineStatusBadgeEl && summary.pipelineStatus === 'RUNNING') {
@@ -400,30 +454,22 @@ function updateProgressUI(summary) {
   }
 }
 
-/**
- * Set State for a single timeline row
- */
 function setAgentRowState(agentId, stateClass, statusLabel, message) {
   const row = document.getElementById(`row_${agentId}`);
   const statusTag = document.getElementById(`status_${agentId}`);
   const msgEl = document.getElementById(`msg_${agentId}`);
 
   if (row) {
-    row.className = `agent-timeline-row state-${stateClass}`;
+    row.classList.remove('state-pending', 'state-running', 'state-completed', 'state-failed');
+    row.classList.add(`state-${stateClass}`);
   }
-  if (statusTag) {
-    statusTag.textContent = statusLabel;
-  }
-  if (msgEl && message) {
-    msgEl.textContent = message;
-  }
+  if (statusTag) statusTag.textContent = statusLabel;
+  if (msgEl && message) msgEl.textContent = message;
 }
 
 function updateAgentMessage(agentId, message) {
   const msgEl = document.getElementById(`msg_${agentId}`);
-  if (msgEl && message) {
-    msgEl.textContent = message;
-  }
+  if (msgEl && message) msgEl.textContent = message;
 }
 
 function appendAgentLog(agentId, message) {
@@ -438,57 +484,40 @@ function appendAgentLog(agentId, message) {
 }
 
 function resetAllRows() {
-  const ids = ['agent_research', 'agent_factchecker', 'agent_conflict', 'agent_report'];
-  ids.forEach(id => {
-    setAgentRowState(id, 'pending', 'PENDING', 'Awaiting preceding stage...');
+  ['agent_research', 'agent_factchecker', 'agent_conflict', 'agent_report'].forEach(id => {
+    setAgentRowState(id, 'pending', 'PENDING', 'Waiting...');
     const logStream = document.getElementById(`logs_${id}`);
-    if (logStream) logStream.innerHTML = '<div class="log-entry text-muted">Ready for execution stream...</div>';
+    if (logStream) logStream.innerHTML = '<div class="log-entry text-muted">Ready...</div>';
   });
 }
 
-/**
- * Reveal Final Completion Card and handle auto-redirect
- */
 function revealDossierBanner(dossier) {
   if (!dossierBanner) return;
-
   dossierBanner.style.display = 'block';
   dossierBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
   const reportUrl = `report.html?id=${encodeURIComponent(dossier.id)}`;
-  if (viewReportBtn) {
-    viewReportBtn.href = reportUrl;
-  }
+  if (viewReportBtn) viewReportBtn.href = reportUrl;
 
-  // Smooth automatic transition so the user gets their report seamlessly
-  let countdown = 2;
-  if (redirectCountdownMsg) {
-    redirectCountdownMsg.textContent = `Opening report automatically in ${countdown}s...`;
-  }
+  let countdown = 1;
+  if (redirectCountdownMsg) redirectCountdownMsg.textContent = 'Opening visual report...';
 
   autoRedirectTimer = setInterval(() => {
     countdown -= 1;
     if (countdown <= 0) {
       clearInterval(autoRedirectTimer);
       window.location.href = reportUrl;
-    } else {
-      if (redirectCountdownMsg) {
-        redirectCountdownMsg.textContent = `Opening report automatically in ${countdown}s...`;
-      }
     }
-  }, 1000);
+  }, 900);
 
-  // If user clicks button directly, clear auto-redirect
   if (viewReportBtn) {
-    viewReportBtn.addEventListener('click', () => {
-      clearInterval(autoRedirectTimer);
-    });
+    viewReportBtn.addEventListener('click', () => clearInterval(autoRedirectTimer));
   }
 }
 
 function escapeHtml(str) {
   if (!str) return '';
-  return str.replace(/[&<>'"]/g, 
+  return String(str).replace(/[&<>'"]/g,
     tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
   );
 }

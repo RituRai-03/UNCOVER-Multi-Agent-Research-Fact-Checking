@@ -1,31 +1,29 @@
 /**
  * UNCOVER - Multi-Agent Live Pipeline Orchestrator (Backend)
- * Coordinates Tavily search and Gemini structured reasoning across the four agents.
+ * Coordinates Tavily search & Gemini structured reasoning with graceful empty-result
+ * handling and partial-result preservation on optional-stage transient errors.
  */
 
 const { searchTavily } = require("./tavily");
-const { 
-  extractClaimsWithGemini, 
-  verifyClaimsWithGemini, 
-  analyzeConflictsWithGemini, 
-  synthesizeReportWithGemini 
+const {
+  extractClaimsWithGemini,
+  verifyClaimsWithGemini,
+  analyzeConflictsWithGemini,
+  synthesizeReportWithGemini
 } = require("./gemini");
 
-/**
- * Execute a specific agent step or all steps in sequence
- */
 async function executeLivePipeline(step, query, depth, inputData = {}, keys = {}) {
   const { tavilyKey, geminiKey } = keys;
 
   if (!tavilyKey) {
-    const err = new Error("Tavily API key is missing. Please configure TAVILY_API_KEY in Firebase Secret Manager.");
+    const err = new Error("Tavily API key is missing. Configure TAVILY_API_KEY in backend secrets.");
     err.code = "MISSING_TAVILY_KEY";
     err.status = 500;
     throw err;
   }
 
   if (!geminiKey) {
-    const err = new Error("Gemini API key is missing. Please configure GEMINI_API_KEY in Firebase Secret Manager.");
+    const err = new Error("Gemini API key is missing. Configure GEMINI_API_KEY in backend secrets.");
     err.code = "MISSING_GEMINI_KEY";
     err.status = 500;
     throw err;
@@ -43,44 +41,67 @@ async function executeLivePipeline(step, query, depth, inputData = {}, keys = {}
   // =========================================================================
   if (step === "research") {
     const log = [];
-    log.push(`Searching indexed web via Tavily Search (depth: ${depth})...`);
-    
-    // Execute live Tavily search
+    log.push(`Searching indexed web via Tavily (depth: ${depth})...`);
+
     const sources = await searchTavily(cleanQuery, {
       apiKey: tavilyKey,
       depth,
       maxResults: depth === "deep" ? 7 : 4
     });
 
-    if (sources.length === 0) {
-      log.push("No web results found for exact query; executing broadened search...");
-      const broader = cleanQuery.split(/\s+/).slice(0, 5).join(" ");
-      const fallbackSources = await searchTavily(broader, {
-        apiKey: tavilyKey,
-        depth: "basic",
-        maxResults: 4
-      });
-      sources.push(...fallbackSources);
-    }
-
-    log.push(`Retrieved ${sources.length} authoritative sources with direct links.`);
+    const collectedImages = Array.isArray(sources.topicImages) ? [...sources.topicImages] : [];
 
     if (sources.length === 0) {
-      throw new Error(`Zero search results retrieved for inquiry: "${cleanQuery}". Try rephrasing with specific keywords.`);
+      log.push("Broadening search keywords...");
+      const broader = cleanQuery.replace(/[?.,!"]/g, "").split(/\s+/).slice(0, 5).join(" ");
+      if (broader && broader.toLowerCase() !== cleanQuery.toLowerCase()) {
+        const fallbackSources = await searchTavily(broader, {
+          apiKey: tavilyKey,
+          depth: "basic",
+          maxResults: 4
+        });
+        sources.push(...fallbackSources);
+        if (Array.isArray(fallbackSources.topicImages)) {
+          collectedImages.push(...fallbackSources.topicImages);
+        }
+      }
     }
 
-    log.push("Extracting discrete empirical claims via Gemini AI...");
+    log.push(`Retrieved ${sources.length} web sources.`);
+
+    // Graceful empty result instead of hard 500 crash
+    if (sources.length === 0) {
+      return {
+        agentId: "agent_research",
+        agentName: "Research Agent",
+        status: "EMPTY_RESULTS",
+        isEmptyResult: true,
+        emptyReason: `No authoritative web sources matched "${cleanQuery}". Try simpler keywords or a broader framing.`,
+        inputQuery: cleanQuery,
+        depthLevel: depth,
+        generatedQueries: [cleanQuery],
+        sources: [],
+        topicImages: [],
+        extractedClaims: [],
+        executionLog: log,
+        timestamp: new Date().toISOString()
+      };
+    }
+
+    log.push("Extracting testable claims via Gemini...");
     const claims = await extractClaimsWithGemini(cleanQuery, sources, { apiKey: geminiKey });
-    log.push(`Extracted ${claims.length} candidate factual claims from source evidence.`);
+    log.push(`Extracted ${claims.length} factual claims.`);
 
     return {
       agentId: "agent_research",
       agentName: "Research Agent",
       status: "COMPLETED",
+      isEmptyResult: false,
       inputQuery: cleanQuery,
       depthLevel: depth,
       generatedQueries: [cleanQuery],
       sources,
+      topicImages: collectedImages.slice(0, 4),
       extractedClaims: claims,
       executionLog: log,
       timestamp: new Date().toISOString()
@@ -99,16 +120,28 @@ async function executeLivePipeline(step, query, depth, inputData = {}, keys = {}
     }
 
     const log = [];
-    log.push(`Verifying ${researchOutput.extractedClaims.length} claims against ${researchOutput.sources.length} sources using Gemini structured reasoning...`);
+    if (researchOutput.extractedClaims.length === 0) {
+      log.push("Zero extracted claims available for verification.");
+      return {
+        agentId: "agent_factchecker",
+        agentName: "Fact-Checker Agent",
+        status: "COMPLETED",
+        claims: [],
+        stats: { total: 0, verified: 0, partiallyVerified: 0, disputed: 0, unverified: 0, overallConfidence: 0 },
+        executionLog: log,
+        timestamp: new Date().toISOString()
+      };
+    }
+
+    log.push(`Verifying ${researchOutput.extractedClaims.length} claims against ${researchOutput.sources.length} sources...`);
 
     const verifiedClaims = await verifyClaimsWithGemini(
-      cleanQuery, 
-      researchOutput.extractedClaims, 
-      researchOutput.sources, 
+      cleanQuery,
+      researchOutput.extractedClaims,
+      researchOutput.sources,
       { apiKey: geminiKey }
     );
 
-    // Compute aggregated verification statistics
     let verified = 0;
     let partiallyVerified = 0;
     let disputed = 0;
@@ -135,7 +168,7 @@ async function executeLivePipeline(step, query, depth, inputData = {}, keys = {}
       overallConfidence
     };
 
-    log.push(`Verification finalized: ${verified} Verified, ${partiallyVerified} Partially Verified, ${disputed} Disputed, ${unverified} Unverified.`);
+    log.push(`Verified ${verified} supported, ${partiallyVerified} partial, ${disputed} disputed, ${unverified} unverified.`);
 
     return {
       agentId: "agent_factchecker",
@@ -149,7 +182,7 @@ async function executeLivePipeline(step, query, depth, inputData = {}, keys = {}
   }
 
   // =========================================================================
-  // STEP: CONFLICT ANALYST AGENT
+  // STEP: CONFLICT ANALYST AGENT (with partial preservation on transient error)
   // =========================================================================
   if (step === "conflict") {
     const { factCheckerOutput, researchOutput } = inputData;
@@ -160,32 +193,52 @@ async function executeLivePipeline(step, query, depth, inputData = {}, keys = {}
     }
 
     const log = [];
-    log.push("Scanning evidence matrix for methodological and quantitative discrepancies via Gemini AI...");
-
+    log.push("Analyzing cross-source discrepancies and divergence...");
     const sources = (researchOutput && researchOutput.sources) || [];
-    const conflictResult = await analyzeConflictsWithGemini(
-      cleanQuery, 
-      factCheckerOutput.claims, 
-      sources, 
-      { apiKey: geminiKey }
-    );
 
-    log.push(`Identified ${conflictResult.conflicts.length} cross-source conflicts. Consensus grade: ${conflictResult.consensusRating}.`);
+    try {
+      const conflictResult = await analyzeConflictsWithGemini(
+        cleanQuery,
+        factCheckerOutput.claims,
+        sources,
+        { apiKey: geminiKey }
+      );
 
-    return {
-      agentId: "agent_conflict",
-      agentName: "Conflict Analyst",
-      status: "COMPLETED",
-      conflicts: conflictResult.conflicts,
-      totalConflicts: conflictResult.conflicts.length,
-      consensusRating: conflictResult.consensusRating,
-      executionLog: log,
-      timestamp: new Date().toISOString()
-    };
+      log.push(`Identified ${conflictResult.conflicts.length} conflicts (${conflictResult.consensusRating}).`);
+
+      return {
+        agentId: "agent_conflict",
+        agentName: "Conflict Analyst",
+        status: "COMPLETED",
+        conflicts: conflictResult.conflicts,
+        totalConflicts: conflictResult.conflicts.length,
+        consensusRating: conflictResult.consensusRating,
+        executionLog: log,
+        timestamp: new Date().toISOString()
+      };
+    } catch (err) {
+      // If Gemini fails after retries with transient error, preserve prior stages gracefully
+      const isTransient = err.status === 429 || err.status === 503 || err.code === "GEMINI_TIMEOUT" || err.code === "GEMINI_UNAVAILABLE" || err.code === "GEMINI_RATE_LIMITED";
+      if (!isTransient) throw err;
+
+      log.push(`Conflict analysis skipped due to transient AI delay (${err.message}); preserving verified claims.`);
+      const disputedClaims = factCheckerOutput.claims.filter(c => c.status === "DISPUTED");
+      return {
+        agentId: "agent_conflict",
+        agentName: "Conflict Analyst",
+        status: "COMPLETED",
+        partialWarning: err.message,
+        conflicts: [],
+        totalConflicts: 0,
+        consensusRating: disputedClaims.length > 0 ? "MODERATE_DISPUTES" : "HIGH_CONSENSUS",
+        executionLog: log,
+        timestamp: new Date().toISOString()
+      };
+    }
   }
 
   // =========================================================================
-  // STEP: REPORT GENERATOR AGENT
+  // STEP: REPORT GENERATOR AGENT (with partial preservation fallback)
   // =========================================================================
   if (step === "report") {
     const { researchOutput, factCheckerOutput, conflictOutput } = inputData;
@@ -196,17 +249,8 @@ async function executeLivePipeline(step, query, depth, inputData = {}, keys = {}
     }
 
     const log = [];
-    log.push("Synthesizing executive briefing dossier via Gemini structured reasoning...");
+    log.push("Preparing structured visual research report...");
 
-    const reportData = await synthesizeReportWithGemini(
-      cleanQuery,
-      researchOutput,
-      factCheckerOutput,
-      conflictOutput,
-      { apiKey: geminiKey }
-    );
-
-    // Group claims by status
     const categorized = {
       verified: factCheckerOutput.claims.filter(c => c.status === "VERIFIED"),
       partiallyVerified: factCheckerOutput.claims.filter(c => c.status === "PARTIALLY_VERIFIED"),
@@ -221,23 +265,54 @@ async function executeLivePipeline(step, query, depth, inputData = {}, keys = {}
       partiallyCount: categorized.partiallyVerified.length,
       disputedCount: categorized.disputed.length,
       unverifiedCount: categorized.unverified.length,
-      conflictsCount: conflictOutput.conflicts.length,
-      confidenceScore: factCheckerOutput.stats.overallConfidence || 85
+      conflictsCount: (conflictOutput.conflicts || []).length,
+      confidenceScore: (factCheckerOutput.stats && factCheckerOutput.stats.overallConfidence) || 0
     };
 
-    log.push("Executive research dossier compiled with citations and limitations.");
+    let reportData;
+    let partialWarning = conflictOutput.partialWarning || null;
+
+    try {
+      reportData = await synthesizeReportWithGemini(
+        cleanQuery,
+        researchOutput,
+        factCheckerOutput,
+        conflictOutput,
+        { apiKey: geminiKey }
+      );
+    } catch (err) {
+      const isTransient = err.status === 429 || err.status === 503 || err.code === "GEMINI_TIMEOUT" || err.code === "GEMINI_UNAVAILABLE" || err.code === "GEMINI_RATE_LIMITED";
+      if (!isTransient) throw err;
+
+      partialWarning = err.message;
+      log.push(`Using deterministic synthesis from verified claims due to transient AI delay (${err.message}).`);
+      reportData = {
+        dossierTitle: `Investigation: ${cleanQuery}`,
+        executiveSummary: `Analyzed ${compiledStats.sourcesCount} web sources and evaluated ${compiledStats.claimsTotal} claims: ${compiledStats.verifiedCount} verified, ${compiledStats.partiallyCount} partially supported, and ${compiledStats.disputedCount} disputed.`,
+        keyFindings: factCheckerOutput.claims.slice(0, 4).map(c => `[${c.status}] ${c.statement}`),
+        limitations: [
+          "Summary compiled directly from verified claim records after a transient AI synthesis timeout.",
+          "Findings are scoped to public web snippets retrieved for this inquiry."
+        ],
+        conclusion: `Evidence across ${compiledStats.sourcesCount} retrieved sources points to ${compiledStats.verifiedCount} corroborated claims and ${compiledStats.disputedCount} contested points.`
+      };
+    }
+
+    log.push("Final research dossier ready.");
 
     return {
       agentId: "agent_report",
       agentName: "Report Generator",
       status: "COMPLETED",
+      partialWarning,
       dossierTitle: reportData.dossierTitle,
       query: cleanQuery,
       executiveSummary: reportData.executiveSummary,
       keyFindings: reportData.keyFindings,
       categorizedClaims: categorized,
-      conflicts: conflictOutput.conflicts,
+      conflicts: conflictOutput.conflicts || [],
       sources: researchOutput.sources,
+      topicImages: researchOutput.topicImages || [],
       limitations: reportData.limitations,
       conclusion: reportData.conclusion,
       compiledStats,
@@ -247,10 +322,18 @@ async function executeLivePipeline(step, query, depth, inputData = {}, keys = {}
   }
 
   // =========================================================================
-  // STEP: ALL (Full pipeline in one execution)
+  // STEP: ALL
   // =========================================================================
   if (step === "all") {
     const researchOutput = await executeLivePipeline("research", cleanQuery, depth, {}, keys);
+    if (researchOutput.isEmptyResult) {
+      return {
+        researchAgent: researchOutput,
+        isEmptyResult: true,
+        emptyReason: researchOutput.emptyReason
+      };
+    }
+
     const factCheckerOutput = await executeLivePipeline("factchecker", cleanQuery, depth, { researchOutput }, keys);
     const conflictOutput = await executeLivePipeline("conflict", cleanQuery, depth, { factCheckerOutput, researchOutput }, keys);
     const reportOutput = await executeLivePipeline("report", cleanQuery, depth, { researchOutput, factCheckerOutput, conflictOutput }, keys);
@@ -265,6 +348,7 @@ async function executeLivePipeline(step, query, depth, inputData = {}, keys = {}
       category: "Live Investigation",
       createdAt: new Date().toISOString(),
       stats: reportOutput.compiledStats,
+      topicImages: researchOutput.topicImages || [],
       researchAgent: researchOutput,
       factCheckerAgent: factCheckerOutput,
       conflictAnalystAgent: conflictOutput,

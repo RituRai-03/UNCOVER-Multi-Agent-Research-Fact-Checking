@@ -3,88 +3,80 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>UNCOVER — Research Report Dossier</title>
-  <meta name="description" content="Evidence-backed intelligence report with verified claims, conflicting perspectives, and authoritative citations.">
+  <meta name="theme-color" content="#F7F6F2">
+  <title>UNCOVER — Research Report</title>
+  <meta name="description" content="Concise, visual multi-agent research dossier with verified claims, conflicting perspectives, and primary citations.">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 
-  <!-- Typography: Space Grotesk, DM Sans, IBM Plex Mono, Silkscreen & Caveat -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('uncover_theme_preference');
+        var dark = saved ? saved === 'dark' : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      } catch (e) {}
+    })();
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Core Stylesheets -->
   <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/report.css">
 </head>
-<body class="report-page-body bg-notebook-paper">
+<body class="report-page-body">
 
-  <!-- Top Navigation Header -->
+  <!-- Header -->
   <header class="site-header">
     <div class="container nav-container">
       <a href="index.html" class="brand-link" aria-label="UNCOVER Home">
-        <img src="assets/logo.svg" alt="UNCOVER Logo" class="brand-logo-img">
-        <span style="font-family: var(--font-heading); font-weight: 800; font-size: var(--text-lg); color: var(--color-ink-primary); margin-left: 8px;">UNCOVER</span>
+        <img src="assets/logo.svg" alt="" class="brand-logo-img">
+        <span class="brand-wordmark">UNCOVER</span>
       </a>
 
       <div class="nav-cta-group">
-        <a href="history.html" class="btn btn-outline btn-sm">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          History
-        </a>
-        <a href="index.html" class="btn btn-primary btn-sm">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-          New Search
-        </a>
+        <button type="button" class="theme-toggle-btn" id="themeToggleBtn" data-theme-toggle aria-pressed="false" aria-label="Switch to dark theme">
+          <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+          <span class="theme-toggle-text hide-mobile">Light</span>
+        </button>
+        <a href="history.html" class="btn btn-outline btn-sm">History</a>
+        <a href="index.html" class="btn btn-primary btn-sm">New Search</a>
       </div>
     </div>
   </header>
 
-  <!-- Document Canvas -->
+  <!-- Main Report Shell -->
   <main class="report-doc-container">
-
-    <!-- Non-Printable Actions Bar -->
     <div class="report-actions-bar">
       <div class="flex items-center gap-2">
-        <a href="index.html" class="btn btn-outline btn-sm">
-          &larr; Back to Search
-        </a>
-        <span id="savedIndicatorBadge" class="badge badge-brown" style="font-size: 11px;">
-          ✓ Saved in History
-        </span>
+        <a href="index.html" class="btn btn-outline btn-sm">&larr; Back to Search</a>
+        <span id="savedIndicatorBadge" class="badge badge-blue">Saved in History</span>
       </div>
 
       <div class="report-action-buttons">
-        <button id="copyReportBtn" class="btn btn-secondary btn-sm" title="Copy full report as formatted text">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-          Copy Report
-        </button>
-        <button id="printReportBtn" class="btn btn-outline btn-sm" title="Print or save as PDF">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-          Print / PDF
-        </button>
+        <button id="copyReportBtn" class="btn btn-secondary btn-sm" title="Copy concise report text">Copy Report</button>
+        <button id="printReportBtn" class="btn btn-outline btn-sm" title="Print or save PDF">Print / PDF</button>
       </div>
     </div>
 
-    <!-- Printable Paper Article -->
     <article class="report-paper" id="reportContentArea">
-      <div style="text-align: center; padding: 40px; color: var(--color-pencil-grey);">
-        Loading report dossier...
+      <div style="text-align: center; padding: 48px; color: var(--text-muted);">
+        Loading report...
       </div>
     </article>
-
   </main>
 
-  <!-- Footer -->
   <footer class="site-footer">
     <div class="container footer-bottom">
-      <div>&copy; 2026 UNCOVER Research Systems &middot; PromptWars X Agent X 2.0 (PS03)</div>
-      <div>The Annotated Research Lab &middot; Multi-Agent Intelligence</div>
+      <div>&copy; 2026 Multi-Agent Research &amp; Fact-Checking Platform</div>
+      <div>Visual Evidence Report</div>
     </div>
   </footer>
 
-  <!-- Report Renderer & Action Controller Script -->
   <script type="module" src="js/report.js"></script>
 </body>
 </html>

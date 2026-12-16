@@ -28,7 +28,7 @@ export class ReportGeneratorAgent {
    * @returns {Promise<Object>} Complete synthesized dossier
    */
   async execute(input, onProgress = () => {}) {
-    const { query, depth = "standard", researchOutput, factCheckerOutput, conflictOutput, sampleData = null } = input;
+    const { query, depth = "standard", researchOutput, factCheckerOutput, conflictOutput, sampleData = null, signal = null } = input;
 
     if (!researchOutput || !factCheckerOutput || !conflictOutput) {
       throw new Error("[ReportGeneratorAgent] Inputs from all three preceding agents are required.");
@@ -95,15 +95,15 @@ export class ReportGeneratorAgent {
     }
 
     // =========================================================================
-    // 2. LIVE MODE PATH (Firebase Cloud Functions: Gemini AI)
+    // 2. LIVE MODE PATH (Gemini AI)
     // =========================================================================
-    log("Synthesizing final briefing dossier via Gemini AI structured analysis...");
+    log("Preparing report...");
 
     const result = await callResearchApi("report", query, depth, {
       researchOutput,
       factCheckerOutput,
       conflictOutput
-    });
+    }, { signal });
 
     if (result.executionLog && Array.isArray(result.executionLog)) {
       result.executionLog.forEach(l => log(l));
@@ -122,6 +122,8 @@ export class ReportGeneratorAgent {
       categorizedClaims: result.categorizedClaims || this.categorizeClaims(factCheckerOutput.claims),
       conflicts: result.conflicts || conflictOutput.conflicts || [],
       sources: result.sources || researchOutput.sources || [],
+      topicImages: result.topicImages || researchOutput.topicImages || [],
+      partialWarning: result.partialWarning || null,
       limitations: result.limitations || [],
       conclusion: result.conclusion,
       compiledStats: result.compiledStats || {

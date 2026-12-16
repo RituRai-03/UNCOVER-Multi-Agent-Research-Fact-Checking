@@ -5,11 +5,13 @@
 
 import { StorageService } from './storage.js';
 import { showToast } from './main.js';
+import { initThemeToggle } from './theme.js';
 
 let historyItems = [];
 let searchQuery = '';
 
 document.addEventListener('DOMContentLoaded', () => {
+  initThemeToggle();
   initElements();
   loadHistory();
 });

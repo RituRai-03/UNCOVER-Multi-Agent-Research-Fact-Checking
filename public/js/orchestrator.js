@@ -23,6 +23,8 @@ export const AgentStatus = {
   FAILED: "FAILED"
 };
 
+const liveSessionCache = new Map();
+
 export class MultiAgentOrchestrator {
   constructor(config = {}) {
     this.config = config;
@@ -99,7 +101,14 @@ export class MultiAgentOrchestrator {
    * @returns {Promise<Object>} Final research dossier
    */
   async runInvestigation(options = {}) {
-    const { query, depth = "standard", isDemo = true, sampleData = null } = options;
+    const {
+      query,
+      depth = "standard",
+      isDemo = true,
+      sampleData = null,
+      signal = null,
+      bypassCache = false
+    } = options;
 
     if (!query || !query.trim()) {
       const err = new Error("Inquiry query cannot be empty.");
@@ -111,10 +120,30 @@ export class MultiAgentOrchestrator {
     if (isDemo && !sampleData) {
       this.resetState();
       this.state.pipelineStatus = "PAUSED";
-      const demoErr = new Error("Demo Mode requires a verified demonstration dataset.");
       this.emit("demo_scenario_required", { query });
       this.emit("state_change", this.getStateSummary());
       return null;
+    }
+
+    // Reuse cached Live result ONLY when exact query and depth match
+    const cacheKey = `${query.trim().toLowerCase()}::${depth}`;
+    if (!isDemo && !bypassCache && liveSessionCache.has(cacheKey)) {
+      this.resetState();
+      this.state.pipelineStatus = "RUNNING";
+      this.state.startTime = Date.now();
+      const cached = liveSessionCache.get(cacheKey);
+      for (const id of ["agent_research", "agent_factchecker", "agent_conflict", "agent_report"]) {
+        this.state.agentStates[id].status = AgentStatus.COMPLETED;
+        this.state.agentStates[id].task = "Retrieved from session cache";
+        this.emit("agent_start", { agentId: id, task: "Restoring cached evidence..." });
+        this.emit("agent_complete", { agentId: id, output: cached });
+      }
+      this.state.endTime = Date.now();
+      this.state.pipelineStatus = "COMPLETED";
+      this.state.finalDossier = cached;
+      this.emit("pipeline_complete", cached);
+      this.emit("state_change", this.getStateSummary());
+      return cached;
     }
 
     this.resetState();
@@ -122,29 +151,45 @@ export class MultiAgentOrchestrator {
     this.state.startTime = Date.now();
     this.emit("state_change", this.getStateSummary());
 
+    let researchOutput = null;
+    let factCheckerOutput = null;
+    let conflictOutput = null;
+
     try {
       // =====================================================================
       // STAGE 1: RESEARCH AGENT
       // =====================================================================
       this.state.currentStep = 1;
-      const researchInput = { query, depth, sampleData };
-      const researchOutput = await this.executeAgentStep(
+      const researchInput = { query, depth, sampleData, signal };
+      researchOutput = await this.executeAgentStep(
         "agent_research",
-        "Formulating queries, gathering sources & extracting claims",
+        "Searching sources...",
         researchInput,
         async (progressCallback) => {
           return await this.agents.research.execute(researchInput, progressCallback);
         }
       );
 
+      // Handle honest empty web search results gracefully
+      if (researchOutput && researchOutput.isEmptyResult) {
+        this.state.endTime = Date.now();
+        this.state.pipelineStatus = "EMPTY";
+        this.emit("empty_results", {
+          query,
+          reason: researchOutput.emptyReason || "No authoritative sources matched this query."
+        });
+        this.emit("state_change", this.getStateSummary());
+        return null;
+      }
+
       // =====================================================================
       // STAGE 2: FACT-CHECKER AGENT
       // =====================================================================
       this.state.currentStep = 2;
-      const factCheckerInput = { query, depth, researchOutput, sampleData };
-      const factCheckerOutput = await this.executeAgentStep(
+      const factCheckerInput = { query, depth, researchOutput, sampleData, signal };
+      factCheckerOutput = await this.executeAgentStep(
         "agent_factchecker",
-        "Corroborating claims against source evidence and assigning truth statuses",
+        "Verifying claims...",
         factCheckerInput,
         async (progressCallback) => {
           return await this.agents.factChecker.execute(factCheckerInput, progressCallback);
@@ -155,10 +200,10 @@ export class MultiAgentOrchestrator {
       // STAGE 3: CONFLICT ANALYST AGENT
       // =====================================================================
       this.state.currentStep = 3;
-      const conflictInput = { query, depth, factCheckerOutput, researchOutput, sampleData };
-      const conflictOutput = await this.executeAgentStep(
+      const conflictInput = { query, depth, factCheckerOutput, researchOutput, sampleData, signal };
+      conflictOutput = await this.executeAgentStep(
         "agent_conflict",
-        "Scanning for discrepancies in metrics, methodologies, and context",
+        "Analyzing evidence...",
         conflictInput,
         async (progressCallback) => {
           return await this.agents.conflictAnalyst.execute(conflictInput, progressCallback);
@@ -169,10 +214,10 @@ export class MultiAgentOrchestrator {
       // STAGE 4: REPORT GENERATOR AGENT
       // =====================================================================
       this.state.currentStep = 4;
-      const reportInput = { query, depth, researchOutput, factCheckerOutput, conflictOutput, sampleData };
+      const reportInput = { query, depth, researchOutput, factCheckerOutput, conflictOutput, sampleData, signal };
       const reportOutput = await this.executeAgentStep(
         "agent_report",
-        "Synthesizing executive summary, claim hierarchy, citations & conclusion",
+        "Preparing report...",
         reportInput,
         async (progressCallback) => {
           return await this.agents.reportGenerator.execute(reportInput, progressCallback);
@@ -195,12 +240,17 @@ export class MultiAgentOrchestrator {
         category: isDemo ? (sampleData ? sampleData.category : "General Research") : "Live Web Grounding",
         createdAt: new Date().toISOString(),
         executionTimeMs: this.state.endTime - this.state.startTime,
+        topicImages: researchOutput.topicImages || reportOutput.topicImages || [],
         stats: reportOutput.compiledStats,
         researchAgent: researchOutput,
         factCheckerAgent: factCheckerOutput,
         conflictAnalystAgent: conflictOutput,
         reportGeneratorAgent: reportOutput
       };
+
+      if (!isDemo) {
+        liveSessionCache.set(cacheKey, finalRecord);
+      }
 
       this.state.finalDossier = finalRecord;
 
@@ -210,6 +260,10 @@ export class MultiAgentOrchestrator {
       return finalRecord;
 
     } catch (error) {
+      // Preserve any real upstream evidence collected before a downstream error
+      if (researchOutput && !researchOutput.isEmptyResult) {
+        error.partialOutputs = { researchOutput, factCheckerOutput, conflictOutput };
+      }
       this.handleError(error, this.state.activeAgentId);
       throw error;
     }
