@@ -3,261 +3,589 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>UNCOVER — Multi-Agent Research & Fact-Checking</title>
-  <meta name="description" content="Visual, animation-driven multi-agent research studio: investigate claims, cross-check primary evidence, and uncover empirical contradictions.">
+  <meta name="theme-color" content="#F7F6F2">
+  <title>UNCOVER — Multi-Agent Research & Fact-Checking Universe</title>
+  <meta name="description" content="Four intelligent agents. Multiple perspectives. Evidence-backed discoveries. Explore interactive multi-agent research and claim verification.">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 
-  <!-- Typography: Space Grotesk (Headings), DM Sans (UI), IBM Plex Mono (Data) & Caveat (Annotations) -->
+  <!-- Google Fonts: Space Grotesk, DM Sans, IBM Plex Mono, Silkscreen (Pixel Accents), Caveat -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Core Design Tokens & Component Styles -->
+  <!-- Stylesheets -->
   <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/landing.css">
 </head>
-<body class="home-scholar-body bg-notebook-paper">
+<body class="home-universe-body bg-notebook-paper">
 
   <!-- =========================================================================
-       1. MINIMAL TOP NAVIGATION
+       1. NAVIGATION HEADER
        ========================================================================= -->
-  <header class="scholar-header">
-    <div class="scholar-nav-inner">
-      <a href="index.html" class="scholar-brand" aria-label="UNCOVER Home">
-        <img src="assets/logo.svg" alt="UNCOVER Logo" class="brand-logo-img">
-        <span class="scholar-brand-title">UNCOVER</span>
-        <span class="scholar-brand-badge">Investigation Studio</span>
+  <header class="universe-header">
+    <div class="container universe-nav-inner">
+      <a href="index.html" class="universe-brand" aria-label="UNCOVER Home">
+        <img src="assets/logo.svg" alt="UNCOVER" class="brand-logo-img">
+        <span class="universe-brand-wordmark">UNCOVER</span>
+        <span class="pixel-badge-mini">LAB v2</span>
       </a>
 
-      <nav class="scholar-nav-links" aria-label="Main Navigation">
-        <a href="history.html" class="scholar-nav-item">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          History
-        </a>
-        <div class="scholar-demo-toggle-wrap" title="Toggle between Live API Research and Offline Demo Mode">
-          <label class="scholar-switch" for="demoModeCheckbox">
-            <input type="checkbox" id="demoModeCheckbox">
-            <span class="scholar-slider"></span>
-          </label>
-          <span class="scholar-demo-label" id="demoModeLabel">Demo Mode</span>
-        </div>
+      <nav class="universe-nav-links" aria-label="Primary navigation">
+        <a href="#explore-topics" class="universe-nav-link">Explore</a>
+        <a href="workspace.html" class="universe-nav-link">Research Workspace</a>
+        <a href="history.html" class="universe-nav-link">History</a>
+        <a href="#about-uncover" class="universe-nav-link">About</a>
       </nav>
+
+      <div class="universe-nav-actions">
+        <div class="mode-pill-toggle" title="Switch between Live API research (Gemini + Tavily) and Offline Demo Benchmarks">
+          <label class="mode-switch" for="demoModeCheckbox">
+            <input type="checkbox" id="demoModeCheckbox">
+            <span class="mode-slider"></span>
+          </label>
+          <span class="mode-label-text" id="demoModeLabel">Live Research</span>
+        </div>
+
+        <a href="#research-console" id="navStartBtn" class="btn btn-primary btn-sm hide-mobile">
+          Start Research &rarr;
+        </a>
+      </div>
     </div>
   </header>
 
-  <!-- =========================================================================
-       2. EDITORIAL HERO & CENTRAL INQUIRY INTERFACE
-       ========================================================================= -->
-  <main class="scholar-main" id="main-content">
-    <div class="scholar-hero-container">
+  <main id="main-content">
 
-      <!-- Editorial Headline & Annotations -->
-      <div class="scholar-brand-hero">
-        <div class="hero-annotation-badge">
-          <span class="hand-annotation hand-annotation-lime">✦ Follow the trail &bull; Evidence matters &bull; Look closer</span>
+    <!-- =========================================================================
+         2. ASYMMETRIC DIGITAL UNIVERSE HERO
+         ========================================================================= -->
+    <section class="universe-hero" aria-labelledby="hero-title">
+      <div class="container hero-asymmetric-grid">
+
+        <!-- Left Focal Column: Bold Display Headline + Search Console -->
+        <div class="hero-left-column">
+          <div class="hero-pixel-eyebrow">
+            <span class="pixel-sparkle" aria-hidden="true">✦</span>
+            <span>MULTI-AGENT FACT-CHECKING STUDIO</span>
+            <span class="eyebrow-tag-chip">4 ACTIVE UNITS</span>
+          </div>
+
+          <h1 id="hero-title" class="hero-mega-headline">
+            THE TRUTH IS OUT THERE.
+            <span class="headline-highlight-wrap">
+              LET&rsquo;S UNCOVER IT.
+              <svg class="headline-doodle-underline" viewBox="0 0 360 20" fill="none" aria-hidden="true">
+                <path d="M3 13C75 5 210 4 356 12" stroke="#426BFF" stroke-width="5" stroke-linecap="round"/>
+                <path d="M18 17C120 13 240 12 330 16" stroke="#FFD66B" stroke-width="3.5" stroke-linecap="round"/>
+              </svg>
+            </span>
+          </h1>
+
+          <p class="hero-supporting-copy">
+            Four intelligent agents. Multiple perspectives. Evidence-backed discoveries.
+          </p>
+
+          <!-- Distinctive Interactive Search Console -->
+          <div class="hero-console-card" id="research-console">
+            <div class="console-window-bar">
+              <div class="console-dots" aria-hidden="true">
+                <span class="dot-coral"></span>
+                <span class="dot-yellow"></span>
+                <span class="dot-mint"></span>
+              </div>
+              <span class="console-bar-title">INQUIRY_DISPATCH.EXE</span>
+              <span class="hand-annotation console-margin-note hide-mobile">Ask anything real!</span>
+            </div>
+
+            <form id="scholarSearchForm" class="scholar-search-box" role="search" novalidate>
+              <label class="sr-only" for="scholarSearchInput">What claim or topic would you like to investigate?</label>
+              <div class="console-input-row">
+                <div class="console-search-glyph" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <circle cx="11" cy="11" r="7.5"/>
+                    <path d="m16.5 16.5 5 5"/>
+                  </svg>
+                </div>
+                <input
+                  type="text"
+                  id="scholarSearchInput"
+                  class="console-text-input"
+                  placeholder="Enter a claim, controversy, or research question..."
+                  autocomplete="off"
+                  spellcheck="false"
+                  required
+                  maxlength="500"
+                >
+                <button type="button" id="scholarClearBtn" class="scholar-clear-btn" aria-label="Clear question" style="display: none;">&times;</button>
+                <button type="submit" id="scholarSubmitBtn" class="console-cta-btn">
+                  <span class="btn-text">Launch Agents</span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" aria-hidden="true">
+                    <path d="M5 12h14m-6-6 6 6-6 6"/>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="console-meta-bar">
+                <div class="console-depth-group">
+                  <label for="researchDepth">Depth:</label>
+                  <select id="researchDepth" name="depth" class="console-depth-select">
+                    <option value="standard">Standard &middot; Balanced Verification</option>
+                    <option value="deep">Deep &middot; Extended Source Sweep</option>
+                  </select>
+                </div>
+                <span id="queryCounter" class="console-char-counter">0 / 500</span>
+              </div>
+
+              <div id="scholarErrorBanner" class="scholar-error-banner" role="alert" style="display: none;"></div>
+            </form>
+          </div>
+
+          <!-- Curated Topic Quests -->
+          <div class="hero-quests-row" id="explore-topics">
+            <span class="quests-label">QUICK QUESTS:</span>
+            <button type="button" class="scholar-example-pill pill-blue" data-query="How is generative AI changing higher education?">
+              AI in Education <span>&#8599;</span>
+            </button>
+            <button type="button" class="scholar-example-pill pill-mint" data-query="Is the global transition to renewable energy accelerating?">
+              Renewable Energy <span>&#8599;</span>
+            </button>
+            <button type="button" class="scholar-example-pill pill-lavender" data-query="What does current research say about social media and attention?">
+              Social Media &amp; Attention <span>&#8599;</span>
+            </button>
+            <button type="button" class="scholar-example-pill pill-yellow" data-query="What are the practical limits of quantum computing today?">
+              Quantum Computing <span>&#8599;</span>
+            </button>
+          </div>
         </div>
-        <h1 class="scholar-hero-title">
-          Don&rsquo;t just find answers.
-          <span class="hero-highlight">
-            Examine the evidence.
-            <svg class="hand-drawn-underline" viewBox="0 0 340 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <path d="M4 12C60 6 150 4 336 10C240 14 110 16 18 15" stroke="var(--color-acid-lime)" stroke-width="4.5" stroke-linecap="round"/>
+
+        <!-- Right Focal Column: Custom 3D-Layered Digital Research Universe Scene -->
+        <div class="hero-right-visual" aria-hidden="true">
+          <div class="universe-stage-frame">
+            <div class="stage-top-chrome">
+              <span class="stage-chip">LIVE_EVIDENCE_RADAR</span>
+              <span class="stage-coords">LAT 42.6 &middot; CORROBORATION MAP</span>
+            </div>
+
+            <!-- Floating Card 1: Verified Mint Badge -->
+            <div class="floating-prop prop-verified-card">
+              <span class="prop-pixel-dot bg-mint"></span>
+              <div>
+                <div class="prop-label">FACT-CHECK PASS</div>
+                <div class="prop-sub">3 Primary Sources Linked</div>
+              </div>
+            </div>
+
+            <!-- Floating Card 2: Contradiction Coral Flag -->
+            <div class="floating-prop prop-conflict-card">
+              <span class="prop-pixel-dot bg-coral"></span>
+              <div>
+                <div class="prop-label">CONFLICT FLAGGED</div>
+                <div class="prop-sub">Methodology Divergence</div>
+              </div>
+            </div>
+
+            <!-- Floating Mini Chart Card -->
+            <div class="floating-prop prop-chart-card">
+              <div class="prop-label">EVIDENCE MIX</div>
+              <div class="mini-pixel-bars">
+                <span style="height: 82%; background: #B9DCC4;"></span>
+                <span style="height: 55%; background: #FFD66B;"></span>
+                <span style="height: 36%; background: #FF927D;"></span>
+                <span style="height: 70%; background: #B9D8F5;"></span>
+              </div>
+            </div>
+
+            <!-- Main Custom Illustrated SVG Scene -->
+            <svg class="hero-universe-svg" viewBox="0 0 460 390" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Pixel Sparkles & Constellation Grid -->
+              <rect x="34" y="34" width="8" height="8" fill="#FFD66B"/>
+              <rect x="42" y="26" width="8" height="8" fill="#FFD66B"/>
+              <rect x="42" y="42" width="8" height="8" fill="#FFD66B"/>
+              <rect x="50" y="34" width="8" height="8" fill="#FFD66B"/>
+
+              <rect x="406" y="64" width="6" height="6" fill="#C8B5F0"/>
+              <rect x="414" y="56" width="6" height="6" fill="#C8B5F0"/>
+              <rect x="414" y="72" width="6" height="6" fill="#C8B5F0"/>
+              <rect x="422" y="64" width="6" height="6" fill="#C8B5F0"/>
+
+              <!-- Animated Evidence Graph Trails -->
+              <path class="svg-trail-flow" d="M230 190 C175 130, 120 120, 88 94" stroke="#B9D8F5" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/>
+              <path class="svg-trail-flow" d="M230 190 C295 135, 345 120, 382 104" stroke="#FFD66B" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/>
+              <path class="svg-trail-flow" d="M230 190 C165 255, 125 270, 84 294" stroke="#C8B5F0" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/>
+              <path class="svg-trail-flow" d="M230 190 C295 250, 340 278, 378 296" stroke="#FF927D" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/>
+
+              <!-- Outer Connected Evidence Nodes -->
+              <g>
+                <rect x="46" y="68" width="76" height="44" rx="8" fill="#B9D8F5" stroke="#242522" stroke-width="3"/>
+                <rect x="56" y="80" width="42" height="6" rx="2" fill="#242522"/>
+                <rect x="56" y="92" width="54" height="5" rx="2" fill="#426BFF"/>
+              </g>
+
+              <g>
+                <rect x="342" y="78" width="78" height="46" rx="8" fill="#FFD66B" stroke="#242522" stroke-width="3"/>
+                <circle cx="360" cy="101" r="8" fill="#242522"/>
+                <path d="M356 101L359 104L365 98" stroke="#FFD66B" stroke-width="2.2" stroke-linecap="round"/>
+                <rect x="374" y="95" width="34" height="5" rx="2" fill="#242522"/>
+                <rect x="374" y="104" width="24" height="4" rx="2" fill="#242522" opacity="0.65"/>
+              </g>
+
+              <g>
+                <rect x="44" y="274" width="84" height="48" rx="8" fill="#C8B5F0" stroke="#242522" stroke-width="3"/>
+                <rect x="56" y="286" width="58" height="6" rx="2" fill="#242522"/>
+                <rect x="56" y="298" width="38" height="5" rx="2" fill="#242522" opacity="0.65"/>
+                <rect x="56" y="307" width="48" height="5" rx="2" fill="#242522" opacity="0.45"/>
+              </g>
+
+              <g>
+                <rect x="336" y="274" width="84" height="50" rx="8" fill="#B9DCC4" stroke="#242522" stroke-width="3"/>
+                <rect x="348" y="286" width="30" height="6" rx="2" fill="#242522"/>
+                <rect x="348" y="298" width="60" height="5" rx="2" fill="#242522" opacity="0.7"/>
+                <rect x="348" y="308" width="44" height="5" rx="2" fill="#242522" opacity="0.5"/>
+              </g>
+
+              <!-- Central 3D Layered Research Dossier & Magnifier -->
+              <rect x="150" y="132" width="166" height="148" rx="14" fill="#FF927D" stroke="#242522" stroke-width="3" transform="rotate(-5 150 132)"/>
+              <rect x="156" y="122" width="166" height="148" rx="14" fill="#F7F6F2" stroke="#242522" stroke-width="3.5"/>
+              <!-- Dossier Document Lines -->
+              <rect x="174" y="140" width="70" height="12" rx="3" fill="#426BFF"/>
+              <rect x="174" y="162" width="128" height="8" rx="3" fill="#242522"/>
+              <rect x="174" y="178" width="104" height="7" rx="3" fill="#6E7068"/>
+              <rect x="174" y="192" width="118" height="7" rx="3" fill="#6E7068"/>
+              <rect x="174" y="214" width="54" height="20" rx="6" fill="#B9DCC4" stroke="#242522" stroke-width="2"/>
+              <rect x="236" y="214" width="64" height="20" rx="6" fill="#FFD66B" stroke="#242522" stroke-width="2"/>
+
+              <!-- Large Magnifying Lens Overlay -->
+              <circle cx="268" cy="186" r="46" fill="rgba(185, 216, 245, 0.45)" stroke="#242522" stroke-width="5"/>
+              <circle cx="268" cy="186" r="36" stroke="#FFFFFF" stroke-width="2.5" stroke-dasharray="12 8"/>
+              <path d="M302 218 L342 258" stroke="#242522" stroke-width="11" stroke-linecap="round"/>
+              <path d="M302 218 L342 258" stroke="#426BFF" stroke-width="5" stroke-linecap="round"/>
             </svg>
-          </span>
-        </h1>
-        <p class="scholar-hero-tagline">
-          Autonomous multi-agent research that deconstructs inquiries, verifies claims, and maps contradictions.
-        </p>
-      </div>
 
-      <!-- Single Large Research Search Field -->
-      <div class="search-section-wrap">
-        <div class="search-guide-annotation">
-          <span class="hand-annotation hand-annotation-blue">Start your inquiry here</span>
-          <svg class="curved-arrow-svg" width="40" height="28" viewBox="0 0 50 35" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <path d="M5 5C15 22 28 28 45 22" stroke="var(--color-evidence-blue)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-            <path d="M38 16L45 22L39 28" stroke="var(--color-evidence-blue)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+            <div class="stage-bottom-note">
+              <span class="hand-annotation" style="color: #FFD66B; font-size: 1.15rem;">Cross-checking sources in real time &rarr;</span>
+            </div>
+          </div>
         </div>
 
-        <form id="scholarSearchForm" class="scholar-search-box" role="search" novalidate>
-          <div class="scholar-input-group">
-            <div class="scholar-search-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         3. COLORFUL AGENT UNIVERSE (4 DISTINCT AGENT CHARACTERS)
+         ========================================================================= -->
+    <section class="agents-universe-section" id="agents-universe" aria-labelledby="agents-heading">
+      <div class="container">
+        <div class="universe-section-header reveal-on-scroll">
+          <div class="section-header-left">
+            <span class="pixel-tag tag-blue">CHARACTER ROSTER &middot; UNIT 01–04</span>
+            <h2 id="agents-heading" class="section-mega-title">Meet your four specialist investigators.</h2>
+          </div>
+          <p class="section-header-desc">
+            Every query deploys four distinct AI agents with specialized personalities—gathering raw evidence, challenging bias, and crafting visual truth.
+          </p>
+        </div>
+
+        <!-- Asymmetric Colorful Character Grid -->
+        <div class="agents-character-grid">
+
+          <!-- CHARACTER 1: RESEARCH AGENT (Blue Identity) -->
+          <article class="agent-character-card theme-blue reveal-on-scroll">
+            <div class="agent-card-banner">
+              <span class="agent-pixel-lvl">UNIT 01 &middot; EXPLORER</span>
+              <span class="agent-status-chip">
+                <span class="status-pulse-dot"></span> DISCOVERY
+              </span>
+            </div>
+
+            <div class="agent-illustration-stage">
+              <svg viewBox="0 0 180 130" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <!-- Radar Rings -->
+                <circle cx="90" cy="68" r="50" stroke="#242522" stroke-width="2" stroke-dasharray="5 5" opacity="0.35"/>
+                <circle cx="90" cy="68" r="34" stroke="#426BFF" stroke-width="2.5" opacity="0.6"/>
+                <!-- Explorer Character Body (Pixel-Vector Retro Look) -->
+                <rect x="64" y="42" width="52" height="52" rx="12" fill="#426BFF" stroke="#242522" stroke-width="3"/>
+                <!-- Visor / Detective Glasses -->
+                <rect x="72" y="54" width="16" height="12" rx="4" fill="#FFFFFF" stroke="#242522" stroke-width="2.5"/>
+                <rect x="92" y="54" width="16" height="12" rx="4" fill="#FFFFFF" stroke="#242522" stroke-width="2.5"/>
+                <line x1="88" y1="60" x2="92" y2="60" stroke="#242522" stroke-width="2.5"/>
+                <circle cx="80" cy="60" r="3" fill="#242522"/>
+                <circle cx="100" cy="60" r="3" fill="#242522"/>
+                <!-- Explorer Hat Brim -->
+                <path d="M56 44 L124 44 L112 26 L68 26 Z" fill="#FFD66B" stroke="#242522" stroke-width="3" stroke-linejoin="round"/>
+                <!-- Floating Web Node & Magnifier -->
+                <circle cx="138" cy="40" r="14" fill="#FFFFFF" stroke="#242522" stroke-width="3"/>
+                <line x1="148" y1="50" x2="158" y2="60" stroke="#242522" stroke-width="4" stroke-linecap="round"/>
+                <rect x="24" y="72" width="24" height="28" rx="4" fill="#FFFFFF" stroke="#242522" stroke-width="2.5"/>
+                <line x1="30" y1="81" x2="42" y2="81" stroke="#426BFF" stroke-width="2.5"/>
+                <line x1="30" y1="89" x2="40" y2="89" stroke="#242522" stroke-width="2"/>
               </svg>
             </div>
-            <input 
-              type="text" 
-              id="scholarSearchInput" 
-              class="scholar-input" 
-              placeholder="Search a topic, research question or claim..." 
-              autocomplete="off"
-              spellcheck="false"
-              required
-              aria-label="Search research topic or question"
-              maxlength="500"
-            >
-            <button type="button" id="scholarClearBtn" class="scholar-clear-btn" aria-label="Clear query" style="display: none;">
-              &times;
-            </button>
-            <button type="submit" id="scholarSubmitBtn" class="scholar-submit-btn" aria-label="Start Research">
-              <span class="btn-text">Investigate</span>
-              <svg class="btn-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-                <polyline points="12 5 19 12 12 19"></polyline>
+
+            <div class="agent-card-body">
+              <h3 class="agent-char-name">Research Agent</h3>
+              <p class="agent-char-desc">
+                Scours live web intelligence via Tavily, retrieves high-authority primary sources, and extracts testable factual claims.
+              </p>
+              <div class="agent-char-footer">
+                <span class="agent-pill-tag">WEB GROUNDING</span>
+                <span class="agent-pill-tag">CLAIM MINING</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- CHARACTER 2: FACT CHECKER (Yellow Identity) -->
+          <article class="agent-character-card theme-yellow reveal-on-scroll">
+            <div class="agent-card-banner">
+              <span class="agent-pixel-lvl">UNIT 02 &middot; VERIFIER</span>
+              <span class="agent-status-chip">
+                <span class="status-pulse-dot"></span> EVIDENCE
+              </span>
+            </div>
+
+            <div class="agent-illustration-stage">
+              <svg viewBox="0 0 180 130" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <!-- Background Starburst -->
+                <rect x="30" y="24" width="120" height="84" rx="14" fill="#FFFDF7" stroke="#242522" stroke-width="2.5" stroke-dasharray="6 4"/>
+                <!-- Verifier Shield Character -->
+                <path d="M90 22 L126 36 V66 C126 88 110 102 90 110 C70 102 54 88 54 66 V36 L90 22 Z" fill="#FFD66B" stroke="#242522" stroke-width="3.5" stroke-linejoin="round"/>
+                <!-- Eyes + Serious Eyebrow -->
+                <circle cx="78" cy="54" r="4" fill="#242522"/>
+                <circle cx="102" cy="54" r="4" fill="#242522"/>
+                <line x1="72" y1="45" x2="84" y2="47" stroke="#242522" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="96" y1="47" x2="108" y2="45" stroke="#242522" stroke-width="2.5" stroke-linecap="round"/>
+                <!-- Big Stamp Checkmark -->
+                <circle cx="128" cy="84" r="18" fill="#B9DCC4" stroke="#242522" stroke-width="3"/>
+                <path d="M120 84 L126 90 L137 78" stroke="#242522" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- Mini Ledger Bars -->
+                <rect x="38" y="72" width="22" height="22" rx="4" fill="#B9D8F5" stroke="#242522" stroke-width="2.5"/>
+                <line x1="43" y1="80" x2="55" y2="80" stroke="#242522" stroke-width="2"/>
+                <line x1="43" y1="86" x2="52" y2="86" stroke="#242522" stroke-width="2"/>
               </svg>
-            </button>
-          </div>
+            </div>
 
-          <!-- Inline Error Banner for Validation -->
-          <div id="scholarErrorBanner" class="scholar-error-banner" role="alert" style="display: none;"></div>
-        </form>
-      </div>
+            <div class="agent-card-body">
+              <h3 class="agent-char-name">Fact-Checker</h3>
+              <p class="agent-char-desc">
+                Cross-examines every single claim against primary evidence, tagging verdicts strictly as Verified, Partial, Disputed, or Unverified.
+              </p>
+              <div class="agent-char-footer">
+                <span class="agent-pill-tag">CORROBORATION</span>
+                <span class="agent-pill-tag">PROVENANCE</span>
+              </div>
+            </div>
+          </article>
 
-      <!-- Clickable Example Searches -->
-      <div class="scholar-examples-wrap">
-        <span class="scholar-examples-label">Try exploring:</span>
-        <div class="scholar-examples-list" role="list">
-          <button type="button" class="scholar-example-pill" data-query="AI in education">
-            AI in education
-          </button>
-          <button type="button" class="scholar-example-pill" data-query="Climate change">
-            Climate change
-          </button>
-          <button type="button" class="scholar-example-pill" data-query="Social media and attention">
-            Social media and attention
-          </button>
-          <button type="button" class="scholar-example-pill" data-query="Quantum computing">
-            Quantum computing
-          </button>
+          <!-- CHARACTER 3: CONFLICT ANALYST (Lavender Identity) -->
+          <article class="agent-character-card theme-lavender reveal-on-scroll">
+            <div class="agent-card-banner">
+              <span class="agent-pixel-lvl">UNIT 03 &middot; ANALYST</span>
+              <span class="agent-status-chip">
+                <span class="status-pulse-dot"></span> TENSION
+              </span>
+            </div>
+
+            <div class="agent-illustration-stage">
+              <svg viewBox="0 0 180 130" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <!-- Split Dual Cards -->
+                <rect x="26" y="42" width="44" height="54" rx="8" fill="#B9DCC4" stroke="#242522" stroke-width="2.8" transform="rotate(-8 26 42)"/>
+                <rect x="110" y="36" width="44" height="54" rx="8" fill="#FF927D" stroke="#242522" stroke-width="2.8" transform="rotate(8 110 36)"/>
+                <!-- Central Prism Brain Node -->
+                <polygon points="90,20 120,76 60,76" fill="#C8B5F0" stroke="#242522" stroke-width="3.2" stroke-linejoin="round"/>
+                <circle cx="82" cy="56" r="3.5" fill="#242522"/>
+                <circle cx="98" cy="56" r="3.5" fill="#242522"/>
+                <!-- Lightning Divergence Bolt -->
+                <path d="M92 78 L82 96 H94 L86 114 L106 90 H93 L100 78 Z" fill="#FFD66B" stroke="#242522" stroke-width="2.5" stroke-linejoin="round"/>
+              </svg>
+            </div>
+
+            <div class="agent-card-body">
+              <h3 class="agent-char-name">Conflict Analyst</h3>
+              <p class="agent-char-desc">
+                Exposes hidden disagreements between studies—detecting baseline drift, timeframe mismatches, and framing contradictions.
+              </p>
+              <div class="agent-char-footer">
+                <span class="agent-pill-tag">CONTRADICTIONS</span>
+                <span class="agent-pill-tag">BIAS CHECK</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- CHARACTER 4: REPORT GENERATOR (Mint + Coral Identity) -->
+          <article class="agent-character-card theme-mint reveal-on-scroll">
+            <div class="agent-card-banner">
+              <span class="agent-pixel-lvl">UNIT 04 &middot; ARCHITECT</span>
+              <span class="agent-status-chip">
+                <span class="status-pulse-dot"></span> DOSSIER
+              </span>
+            </div>
+
+            <div class="agent-illustration-stage">
+              <svg viewBox="0 0 180 130" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <!-- Coral Under-Sheet + Mint Front Report -->
+                <rect x="48" y="26" width="84" height="84" rx="10" fill="#FF927D" stroke="#242522" stroke-width="3" transform="rotate(5 48 26)"/>
+                <rect x="44" y="22" width="84" height="84" rx="10" fill="#FFFFFF" stroke="#242522" stroke-width="3"/>
+                <!-- Report Chart & Content -->
+                <rect x="56" y="34" width="38" height="10" rx="3" fill="#426BFF"/>
+                <rect x="56" y="52" width="60" height="6" rx="2" fill="#242522"/>
+                <rect x="56" y="63" width="46" height="5" rx="2" fill="#6E7068"/>
+                <rect x="56" y="76" width="14" height="18" rx="2" fill="#B9DCC4" stroke="#242522" stroke-width="2"/>
+                <rect x="74" y="70" width="14" height="24" rx="2" fill="#FFD66B" stroke="#242522" stroke-width="2"/>
+                <rect x="92" y="80" width="14" height="14" rx="2" fill="#FF927D" stroke="#242522" stroke-width="2"/>
+                <!-- Wax Seal Coral Badge -->
+                <circle cx="132" cy="92" r="16" fill="#FF927D" stroke="#242522" stroke-width="3"/>
+                <path d="M126 92 L130 96 L139 87" stroke="#242522" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+
+            <div class="agent-card-body">
+              <h3 class="agent-char-name">Report Generator</h3>
+              <p class="agent-char-desc">
+                Transforms multi-agent findings into an interactive digital dossier featuring evidence graphs, charts, 3D stacks, and citations.
+              </p>
+              <div class="agent-char-footer">
+                <span class="agent-pill-tag">SYNTHESIS</span>
+                <span class="agent-pill-tag">LIMITATIONS</span>
+              </div>
+            </div>
+          </article>
+
         </div>
       </div>
+    </section>
 
-      <!-- =========================================================================
-           ANIMATED INVESTIGATION MAP: Central Question -> Claims -> Sources -> Evidence
-           ========================================================================= -->
-      <div class="hero-network-stage" aria-label="Animated inquiry decomposition preview">
-        <div class="network-stage-header">
-          <span class="network-tag">LIVE INVESTIGATION NETWORK PREVIEW</span>
-          <span class="hand-annotation hand-annotation-blue" style="font-size: 1rem;">Real multi-agent relationship model</span>
+    <!-- =========================================================================
+         4. HOW UNCOVER WORKS — ILLUSTRATED 5-STAGE RESEARCH JOURNEY
+         ========================================================================= -->
+    <section class="journey-section" id="how-it-works" aria-labelledby="journey-title">
+      <div class="container">
+        <div class="journey-header reveal-on-scroll">
+          <span class="pixel-tag tag-yellow">THE INVESTIGATION QUESTLINE</span>
+          <h2 id="journey-title" class="section-mega-title">How UNCOVER works, step by step.</h2>
+          <p class="journey-subtitle">
+            Follow a transparent, traceable path from raw question to peer-style verification dossier.
+          </p>
         </div>
 
-        <div class="network-diagram-container">
-          <!-- Central Inquiry Node -->
-          <div class="network-center-node">
-            <span class="node-badge" style="background: var(--color-acid-lime); color: var(--color-deep-ink);">CENTRAL INQUIRY</span>
-            <div class="node-title">&ldquo;Did solar deployment outpace fossil fuels in 2024?&rdquo;</div>
-          </div>
-
-          <!-- Connecting Animated Lines (SVG) -->
-          <svg class="network-svg-canvas" viewBox="0 0 760 220" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <!-- Line 1: Center to Supporting Claim 1 (Evidence Blue) -->
-            <path class="animated-edge edge-support" d="M380 50 C260 50 180 85 140 120" stroke="var(--color-evidence-blue)" stroke-width="2.5" stroke-dasharray="6 4"/>
-            <!-- Line 2: Center to Supporting Claim 2 (Acid Lime) -->
-            <path class="animated-edge edge-highlight" d="M380 50 C380 85 380 95 380 120" stroke="var(--color-acid-lime)" stroke-width="3" stroke-dasharray="8 4"/>
-            <!-- Line 3: Center to Contradictory Claim 3 (Coral Signal) -->
-            <path class="animated-edge edge-contradict" d="M380 50 C500 50 580 85 620 120" stroke="var(--color-coral-signal)" stroke-width="2.5" stroke-dasharray="6 4"/>
+        <!-- Winding Illustrated Pathway -->
+        <div class="journey-pathway-wrap reveal-on-scroll">
+          <svg class="journey-connector-svg hide-mobile" viewBox="0 0 1100 70" fill="none" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M40 35 C 160 5, 240 65, 340 35 C 440 5, 520 65, 620 35 C 720 5, 800 65, 900 35 C 980 12, 1030 45, 1065 35"
+              stroke="#242522" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/>
           </svg>
 
-          <!-- Branch Nodes Grid -->
-          <div class="network-branches-grid">
-            <!-- Node 1: Supported Claim -->
-            <div class="network-branch-card card-support">
-              <span class="branch-status" style="background: var(--color-evidence-blue); color: var(--color-deep-ink);">SUPPORTED CLAIM</span>
-              <div class="branch-claim-text">&ldquo;Solar added 447 GW global capacity in 2024&rdquo;</div>
-              <div class="branch-sources">
-                <span class="source-chip">[src_01 IEA]</span>
-                <span class="source-chip">[src_02 Ember]</span>
-              </div>
+          <div class="journey-steps-grid">
+            <div class="journey-step-node step-blue">
+              <div class="step-num-badge">01</div>
+              <h4>Ask a question</h4>
+              <p>Frame any hypothesis, statistic, or contested topic.</p>
             </div>
 
-            <!-- Node 2: Highlighted Key Discovery -->
-            <div class="network-branch-card card-highlight">
-              <span class="branch-status" style="background: var(--color-acid-lime); color: var(--color-deep-ink);">KEY CORROBORATION</span>
-              <div class="branch-claim-text">&ldquo;Exceeded net additions of all fossil fuels combined&rdquo;</div>
-              <div class="branch-sources">
-                <span class="source-chip">[src_03 IRENA]</span>
-                <span class="source-chip">[src_01 IEA]</span>
-              </div>
+            <div class="journey-step-node step-sky">
+              <div class="step-num-badge">02</div>
+              <h4>Discover evidence</h4>
+              <p>Live search retrieves credible sources and raw claims.</p>
             </div>
 
-            <!-- Node 3: Contradiction / Discrepancy -->
-            <div class="network-branch-card card-contradict">
-              <span class="branch-status" style="background: var(--color-coral-signal); color: #FFFFFF;">METHODOLOGY DISPUTE</span>
-              <div class="branch-claim-text">&ldquo;Nameplate capacity vs. actual generation factor variance&rdquo;</div>
-              <div class="branch-sources">
-                <span class="source-chip">[src_04 EIA]</span>
-                <span class="source-chip">[src_02 Ember]</span>
-              </div>
+            <div class="journey-step-node step-yellow">
+              <div class="step-num-badge">03</div>
+              <h4>Verify claims</h4>
+              <p>Each assertion is corroborated against primary text.</p>
+            </div>
+
+            <div class="journey-step-node step-lavender">
+              <div class="step-num-badge">04</div>
+              <h4>Analyze contradictions</h4>
+              <p>Opposing numbers &amp; methods are highlighted cleanly.</p>
+            </div>
+
+            <div class="journey-step-node step-mint">
+              <div class="step-num-badge">05</div>
+              <h4>Generate a report</h4>
+              <p>Explore interactive charts, 3D stacks &amp; citations.</p>
             </div>
           </div>
         </div>
       </div>
+    </section>
 
-      <!-- =========================================================================
-           4-AGENT INVESTIGATIVE PIPELINE PREVIEW
-           ========================================================================= -->
-      <div class="pipeline-preview-section">
-        <div class="pipeline-preview-header">
-          <span class="hand-annotation hand-annotation-pencil">Four Specialized AI Agents &bull; Continuous Provenance</span>
-          <h2 class="pipeline-preview-title">Automated Investigation Pipeline</h2>
+    <!-- =========================================================================
+         5. RECENT INVESTIGATIONS & ABOUT DARK CONTRAST BAND
+         ========================================================================= -->
+    <section class="recent-universe-section" aria-labelledby="recent-title">
+      <div class="container">
+        <div class="recent-header-bar">
+          <div>
+            <span class="pixel-tag tag-mint">LOCAL ARCHIVE</span>
+            <h2 id="recent-title" class="recent-heading-title">Recent investigations</h2>
+          </div>
+          <a href="history.html" class="btn btn-outline btn-sm">Open Full History &rarr;</a>
         </div>
 
-        <div class="pipeline-steps-grid">
-          <div class="pipeline-step-card">
-            <div class="step-badge" style="background: var(--color-violet-signal); color: var(--color-deep-ink);">STAGE 01</div>
-            <h3 class="step-name">Research Agent</h3>
-            <p class="step-desc">Searches web indices via Tavily and normalizes authoritative evidence sources.</p>
-          </div>
-
-          <div class="pipeline-connector-arrow">&rarr;</div>
-
-          <div class="pipeline-step-card">
-            <div class="step-badge" style="background: var(--color-evidence-blue); color: var(--color-deep-ink);">STAGE 02</div>
-            <h3 class="step-name">Fact-Checker</h3>
-            <p class="step-desc">Isolates atomic testable claims and validates factual certainty against citations.</p>
-          </div>
-
-          <div class="pipeline-connector-arrow">&rarr;</div>
-
-          <div class="pipeline-step-card">
-            <div class="step-badge" style="background: var(--color-coral-signal); color: #FFFFFF;">STAGE 03</div>
-            <h3 class="step-name">Conflict Analyst</h3>
-            <p class="step-desc">Cross-examines evidence to expose discrepancies and baseline divergence.</p>
-          </div>
-
-          <div class="pipeline-connector-arrow">&rarr;</div>
-
-          <div class="pipeline-step-card">
-            <div class="step-badge" style="background: var(--color-acid-lime); color: var(--color-deep-ink);">STAGE 04</div>
-            <h3 class="step-name">Report Generator</h3>
-            <p class="step-desc">Compiles interactive editorial dossier with graphs, 3D stack, and provenance.</p>
+        <div id="recentResearchList" class="recent-cards-grid">
+          <div class="recent-empty-banner">
+            <span class="recent-empty-badge">ARCHIVE EMPTY</span>
+            <div>
+              <strong>Your investigative trail starts here.</strong>
+              <p>Completed Live or Demo dossiers automatically save locally for instant reopening.</p>
+            </div>
           </div>
         </div>
       </div>
+    </section>
 
-    </div>
+    <section class="about-dark-band bg-dark-grid" id="about-uncover" aria-labelledby="about-title">
+      <div class="container about-grid">
+        <div class="about-left">
+          <span class="pixel-tag tag-coral">HONEST ARCHITECTURE</span>
+          <h2 id="about-title" class="about-headline">Built for real evidence, never fabricated confidence.</h2>
+          <p class="about-copy">
+            In Live Mode, UNCOVER dispatches real queries through Tavily web grounding and Google Gemini multi-agent reasoning. In Demo Mode, explore curated empirical benchmarks offline with zero silent substitution.
+          </p>
+          <div class="about-action-row">
+            <a href="#research-console" class="btn btn-secondary">Start Investigating &uarr;</a>
+            <a href="workspace.html" class="btn btn-outline">Open Studio Workspace</a>
+          </div>
+        </div>
+
+        <div class="about-right-specs">
+          <div class="spec-tile tile-blue">
+            <span class="spec-label">WEB GROUNDING</span>
+            <strong>Tavily Real-Time Search</strong>
+          </div>
+          <div class="spec-tile tile-yellow">
+            <span class="spec-label">REASONING ENGINE</span>
+            <strong>Gemini Multi-Agent Pipeline</strong>
+          </div>
+          <div class="spec-tile tile-lavender">
+            <span class="spec-label">CONFLICT DETECTION</span>
+            <strong>Methodology &amp; Scope Audit</strong>
+          </div>
+          <div class="spec-tile tile-mint">
+            <span class="spec-label">ZERO FABRICATION</span>
+            <strong>Traceable Primary Citations</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- =========================================================================
-       3. EDITORIAL FOOTER
+       6. FOOTER
        ========================================================================= -->
-  <footer class="scholar-footer">
-    <div class="scholar-footer-inner">
-      <span>&copy; 2026 UNCOVER Multi-Agent Research Studio &middot; Ritu Rai</span>
-      <div class="scholar-footer-meta">
-        <a href="history.html" class="scholar-footer-link">Research History</a>
-        <span class="scholar-footer-sep">&middot;</span>
-        <span class="scholar-palette-note">Investigation Studio &middot; PromptWars X Agent X 2.0 (PS03)</span>
+  <footer class="site-footer">
+    <div class="container footer-bottom">
+      <div>&copy; 2026 UNCOVER &mdash; Multi-Agent Research &amp; Fact-Checking Universe</div>
+      <div>Go Beyond Information. Uncover the Truth.</div>
+      <div>
+        <a href="https://github.com/RituRai-03/UNCOVER-Multi-Agent-Research-Fact-Checking" target="_blank" rel="noopener noreferrer" style="color: var(--color-warm-yellow);">
+          GitHub Repository &#8599;
+        </a>
       </div>
     </div>
   </footer>
 
-  <!-- Controller Script -->
   <script type="module" src="js/home.js"></script>
 </body>
 </html>

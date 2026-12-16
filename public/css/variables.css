@@ -1,106 +1,121 @@
 /**
  * UNCOVER - Design System Tokens
- * Visual Identity & Animation-Driven Investigative Studio
- * 
- * Consistent Studio Palette:
- * - Deep Ink: #172B3A (text, dark panels, contrast sections, primary surfaces)
- * - Acid Lime: #D7F36A (discoveries, highlighted findings, key interactive elements)
- * - Warm Paper: #F3EEE5 (primary light background canvas)
- * - Coral Signal: #FF7058 (contradictions, conflict markers, warning states)
- * - Evidence Blue: #77B7D9 (evidence, source connections, research information)
- * - Violet Signal: #A69AE8 (analysis, agent activity, AI-related stages)
- * - Muted Grey: #8C918F (secondary information, inactive states, subtle borders)
+ * Playful Digital Research Universe & Retro-Editorial Studio
+ *
+ * Core Palette:
+ * - Warm Cream: #F7F6F2 (primary canvas)
+ * - Deep Charcoal: #242522 (ink, crisp borders, dark contrast sections)
+ * - Electric Research Blue: #426BFF (primary action, research discovery)
+ * - Sky Blue: #B9D8F5 (evidence, source cards, soft highlights)
+ * - Warm Yellow: #FFD66B (fact-checker, discoveries, CTA highlights)
+ * - Coral: #FF927D (contradictions, alerts, document accents)
+ * - Lavender: #C8B5F0 (conflict analyst, analytical states)
+ * - Mint: #B9DCC4 (verified findings, report synthesis)
  */
 
 :root {
-  /* CORE PALETTE */
-  --color-deep-ink: #172B3A;
-  --color-acid-lime: #D7F36A;
-  --color-warm-paper: #F3EEE5;
-  --color-coral-signal: #FF7058;
-  --color-evidence-blue: #77B7D9;
-  --color-violet-signal: #A69AE8;
-  --color-muted-grey: #8C918F;
+  /* CORE CODEDEX-INSPIRED RESEARCH PALETTE */
+  --color-cream: #F7F6F2;
+  --color-charcoal: #242522;
+  --color-research-blue: #426BFF;
+  --color-sky-blue: #B9D8F5;
+  --color-warm-yellow: #FFD66B;
+  --color-coral: #FF927D;
+  --color-lavender: #C8B5F0;
+  --color-mint: #B9DCC4;
 
-  /* EDITORIAL CANVAS TOKENS */
-  --color-paper: #F3EEE5;
+  /* EXTENDED SURFACE & INK TOKENS */
+  --color-paper: #F7F6F2;
   --color-paper-card: #FFFFFF;
-  --color-paper-warm: #EBE5DC;
-  --color-paper-subtle: #E6DFD4;
-  --color-paper-muted: #D8D1C4;
-  --color-paper-grid: rgba(23, 43, 58, 0.05);
+  --color-paper-warm: #EFECE4;
+  --color-paper-subtle: #E6E3D9;
+  --color-paper-muted: #D8D4C8;
+  --color-paper-grid: rgba(36, 37, 34, 0.055);
 
-  /* INK & TEXT TOKENS */
-  --color-ink-primary: #172B3A;
-  --color-ink-secondary: #3B4D5B;
-  --color-pencil-grey: #8C918F;
-  --color-pencil-light: #A4A9A7;
-  --color-pencil-border: rgba(23, 43, 58, 0.12);
-  --color-pencil-border-hover: rgba(23, 43, 58, 0.32);
+  --color-ink-primary: #242522;
+  --color-ink-secondary: #4B4D47;
+  --color-pencil-grey: #6E7068;
+  --color-pencil-light: #9B9D95;
+  --color-pencil-border: rgba(36, 37, 34, 0.18);
+  --color-pencil-border-strong: #242522;
+  --color-pencil-border-hover: rgba(36, 37, 34, 0.45);
 
-  /* SIGNAL & ACCENT TOKENS */
-  --color-accent-lime: #D7F36A;
-  --color-accent-lime-hover: #C5E550;
-  --color-accent-lime-tint: rgba(215, 243, 106, 0.2);
-  
-  --color-accent-coral: #FF7058;
-  --color-accent-coral-hover: #E8573E;
-  --color-accent-coral-tint: rgba(255, 112, 88, 0.16);
-  
-  --color-accent-blue: #77B7D9;
-  --color-accent-blue-hover: #5EA5CB;
-  --color-accent-blue-soft: rgba(119, 183, 217, 0.16);
-  --color-accent-blue-border: #9BCBE5;
+  /* ALIASES & ACCENT TOKENS */
+  --color-deep-ink: #242522;
+  --color-warm-paper: #F7F6F2;
+  --color-acid-lime: #FFD66B;
+  --color-accent-lime: #FFD66B;
+  --color-accent-lime-hover: #F5C54E;
+  --color-accent-lime-tint: rgba(255, 214, 107, 0.28);
 
-  --color-accent-violet: #A69AE8;
-  --color-accent-violet-hover: #8F81DE;
-  --color-accent-violet-soft: rgba(166, 154, 232, 0.18);
-  --color-accent-violet-border: #C4BCF2;
+  --color-coral-signal: #FF927D;
+  --color-accent-coral: #FF927D;
+  --color-accent-coral-hover: #F27962;
+  --color-accent-coral-tint: rgba(255, 146, 125, 0.24);
 
-  /* BACKWARD-COMPATIBLE ALIASES FOR COMPONENTS */
-  --color-brown-dark: #172B3A;
-  --color-brown-primary: #273E50;
-  --color-brown-secondary: #8C918F;
-  --color-brown-light: #3B4D5B;
-  --color-brown-tint: rgba(23, 43, 58, 0.04);
-  --color-brown-border: rgba(23, 43, 58, 0.12);
-  --color-brown-border-hover: rgba(23, 43, 58, 0.28);
-  --color-cream-base: #F3EEE5;
-  --color-cream-ivory: #FFFDF9;
-  --color-cream-subtle: #EBE5DC;
-  --color-cream-border: rgba(23, 43, 58, 0.08);
-  --color-cream-muted: #D8D1C4;
-  --color-blue-baby: #77B7D9;
-  --color-blue-pale: rgba(119, 183, 217, 0.16);
-  --color-blue-deep: #244358;
-  --color-blue-glow: rgba(119, 183, 217, 0.25);
+  --color-evidence-blue: #426BFF;
+  --color-accent-blue: #426BFF;
+  --color-accent-blue-hover: #2E54DB;
+  --color-accent-blue-soft: rgba(185, 216, 245, 0.55);
+  --color-accent-blue-border: #8EBBE8;
+  --color-blue-accent: #426BFF;
 
-  /* STATUS ACCENTS (Mapped to Palette) */
-  --status-verified-bg: rgba(215, 243, 106, 0.22);
-  --status-verified-text: #172B3A;
-  --status-verified-border: #BBDD4D;
-  --status-verified-accent: #6C8417;
+  --color-violet-signal: #C8B5F0;
+  --color-accent-violet: #C8B5F0;
+  --color-accent-violet-hover: #B49CE8;
+  --color-accent-violet-soft: rgba(200, 181, 240, 0.35);
+  --color-accent-violet-border: #9F85DC;
 
-  --status-partially-bg: rgba(166, 154, 232, 0.18);
-  --status-partially-text: #41357A;
-  --status-partially-border: #A69AE8;
-  --status-partially-accent: #7866D8;
+  --color-mint-soft: rgba(185, 220, 196, 0.45);
+  --color-mint-border: #7EB892;
 
-  --status-disputed-bg: rgba(255, 112, 88, 0.15);
-  --status-disputed-text: #962514;
-  --status-disputed-border: #FF7058;
-  --status-disputed-accent: #E04D34;
+  --color-muted-grey: #6E7068;
 
-  --status-unverified-bg: rgba(140, 145, 143, 0.16);
-  --status-unverified-text: #4E5452;
-  --status-unverified-border: #8C918F;
-  --status-unverified-accent: #6C7270;
+  /* LEGACY COMPONENT COMPATIBILITY ALIASES */
+  --color-brown-dark: #242522;
+  --color-brown-primary: #426BFF;
+  --color-brown-secondary: #6E7068;
+  --color-brown-light: #4B4D47;
+  --color-brown-tint: rgba(36, 37, 34, 0.05);
+  --color-brown-border: rgba(36, 37, 34, 0.16);
+  --color-brown-border-hover: #242522;
+  --color-cream-base: #F7F6F2;
+  --color-cream-ivory: #FFFFFF;
+  --color-cream-subtle: #EFECE4;
+  --color-cream-border: rgba(36, 37, 34, 0.12);
+  --color-cream-muted: #E6E3D9;
+  --color-blue-baby: #B9D8F5;
+  --color-blue-pale: rgba(185, 216, 245, 0.45);
+  --color-blue-deep: #2949B8;
+  --color-blue-glow: rgba(66, 107, 255, 0.25);
+
+  /* STATUS ACCENTS (Mapped cleanly to Mint, Yellow, Coral, Lavender) */
+  --status-verified-bg: rgba(185, 220, 196, 0.48);
+  --status-verified-text: #1A432B;
+  --status-verified-border: #68A87E;
+  --status-verified-accent: #2D7A4D;
+
+  --status-partially-bg: rgba(255, 214, 107, 0.38);
+  --status-partially-text: #593E00;
+  --status-partially-border: #E0A922;
+  --status-partially-accent: #C78E0C;
+
+  --status-disputed-bg: rgba(255, 146, 125, 0.30);
+  --status-disputed-text: #7A1E10;
+  --status-disputed-border: #E5654D;
+  --status-disputed-accent: #D64933;
+
+  --status-unverified-bg: rgba(200, 181, 240, 0.32);
+  --status-unverified-text: #3E2A6B;
+  --status-unverified-border: #9E83DB;
+  --status-unverified-accent: #7A5EC2;
 
   /* TYPOGRAPHY */
   --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-heading: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'IBM Plex Mono', 'JetBrains Mono', monospace;
+  --font-body: 'DM Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+  --font-pixel: 'Silkscreen', 'IBM Plex Mono', monospace;
   --font-handwriting: 'Caveat', cursive, sans-serif;
 
   /* FONT SIZES */
@@ -113,43 +128,49 @@
   --text-3xl: 1.875rem;   /* 30px */
   --text-4xl: 2.25rem;    /* 36px */
   --text-5xl: 3rem;       /* 48px */
-  --text-hero: 3.75rem;   /* 60px */
+  --text-hero: 4rem;      /* 64px */
 
   /* SPACING SCALE */
-  --space-1: 0.25rem;  /* 4px */
-  --space-2: 0.5rem;   /* 8px */
-  --space-3: 0.75rem;  /* 12px */
-  --space-4: 1rem;     /* 16px */
-  --space-5: 1.25rem;  /* 20px */
-  --space-6: 1.5rem;   /* 24px */
-  --space-8: 2rem;     /* 32px */
-  --space-10: 2.5rem;  /* 40px */
-  --space-12: 3rem;    /* 48px */
-  --space-16: 4rem;    /* 64px */
-  --space-20: 5rem;    /* 80px */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
 
   /* BORDER RADII */
-  --radius-xs: 3px;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
   --radius-xl: 24px;
   --radius-full: 9999px;
 
-  /* ELEVATION & SHADOWS */
-  --shadow-subtle: 0 1px 3px rgba(23, 43, 58, 0.05), 0 1px 2px rgba(23, 43, 58, 0.03);
-  --shadow-sm: 0 2px 6px rgba(23, 43, 58, 0.06);
-  --shadow-md: 0 4px 16px rgba(23, 43, 58, 0.08);
-  --shadow-lg: 0 12px 32px rgba(23, 43, 58, 0.12);
-  --shadow-lime: 0 4px 16px rgba(215, 243, 106, 0.35);
+  /* RETRO-EDITORIAL HARD OFFSET & ELEVATION SHADOWS */
+  --shadow-pixel-sm: 3px 3px 0px #242522;
+  --shadow-pixel-md: 5px 5px 0px #242522;
+  --shadow-pixel-lg: 8px 8px 0px #242522;
+  --shadow-subtle: 0 2px 6px rgba(36, 37, 34, 0.06);
+  --shadow-sm: 0 4px 12px rgba(36, 37, 34, 0.08);
+  --shadow-card: 4px 4px 0px rgba(36, 37, 34, 0.9);
+  --shadow-float: 6px 6px 0px #242522;
+  --shadow-md: 0 8px 24px rgba(36, 37, 34, 0.1);
+  --shadow-lg: 0 16px 40px rgba(36, 37, 34, 0.14);
+  --shadow-lime: 4px 4px 0px #242522;
+  --shadow-glow-blue: 0 0 0 4px rgba(66, 107, 255, 0.22);
 
-  /* TRANSITIONS & MOTION TIMINGS */
+  /* TRANSITIONS */
   --transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
   --transition-normal: 250ms cubic-bezier(0.16, 1, 0.3, 1);
   --transition-slow: 450ms cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-bounce: 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --transition-bounce: 480ms cubic-bezier(0.34, 1.56, 0.64, 1);
 
   /* LAYOUT */
-  --container-max: 1200px;
-  --container-narrow: 880px;
+  --container-max: 1240px;
+  --container-narrow: 920px;
 }

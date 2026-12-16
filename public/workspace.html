@@ -3,29 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>UNCOVER — Research Workspace</title>
-  <meta name="description" content="Watch UNCOVER's four AI agents collaborate in real-time to investigate, verify, analyze conflicts, and synthesize evidence.">
+  <title>UNCOVER — Research Studio Workspace</title>
+  <meta name="description" content="Watch UNCOVER's four specialized agents investigate, verify claims, analyze contradictions, and build your evidence-backed dossier.">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 
-  <!-- Typography: Space Grotesk (Headings), DM Sans (UI), IBM Plex Mono (Data) & Caveat (Annotations) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Core Stylesheets (60% Brown | 30% Cream | 10% Baby Blue) -->
   <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/workspace.css">
 </head>
-<body class="workspace-body">
+<body class="workspace-body bg-notebook-paper">
 
   <!-- Top Navigation -->
   <header class="site-header">
     <div class="container nav-container">
       <a href="index.html" class="brand-link" aria-label="UNCOVER Home">
         <img src="assets/logo.svg" alt="UNCOVER Logo" class="brand-logo-img">
-        <span style="font-family: var(--font-heading); font-weight: 800; font-size: var(--text-lg); color: var(--color-brown-dark); margin-left: 8px;">UNCOVER</span>
+        <span class="brand-wordmark">UNCOVER</span>
+        <span class="badge badge-brown hide-mobile" style="font-family: var(--font-pixel); font-size: 9.5px;">STUDIO</span>
       </a>
 
       <div class="nav-cta-group">
@@ -33,7 +32,7 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
           History
         </a>
-        <a href="index.html" class="btn btn-outline btn-sm">
+        <a href="index.html" class="btn btn-primary btn-sm">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
           New Search
         </a>
@@ -41,44 +40,57 @@
     </div>
   </header>
 
-  <!-- Main Workspace -->
+  <!-- Main Workspace Studio -->
   <main class="container workspace-container">
 
-    <!-- Topic & Session Header -->
-    <div class="workspace-inquiry-header">
-      <div class="workspace-badge-row">
-        <span class="badge badge-brown" id="modeBadge">INITIALIZING</span>
-        <span class="badge" id="pipelineStatusBadge" style="background: var(--color-cream-muted); color: var(--color-brown-dark);">IN PROGRESS</span>
+    <!-- Studio Inquiry Header Console -->
+    <section class="workspace-inquiry-header" aria-label="Active Investigation">
+      <div class="studio-chrome-bar">
+        <div class="workspace-badge-row">
+          <span class="badge badge-brown" id="modeBadge">INITIALIZING</span>
+          <span class="badge" id="pipelineStatusBadge" style="background: var(--color-sky-blue); color: var(--color-charcoal);">IN PROGRESS</span>
+        </div>
+        <span class="hand-annotation hide-mobile" style="color: var(--color-charcoal); font-size: 1.05rem;">Live multi-agent pipeline</span>
       </div>
 
-      <h1 class="workspace-inquiry-title" id="inquiryQueryText">
-        Loading investigation...
-      </h1>
+      <div class="studio-inquiry-body">
+        <h1 class="workspace-inquiry-title" id="inquiryQueryText">
+          Loading investigation...
+        </h1>
 
-      <!-- Minimal Progress Bar -->
-      <div class="workspace-progress-track" aria-label="Investigation progress">
-        <div class="workspace-progress-fill" id="workspaceProgressFill" style="width: 5%;"></div>
+        <div class="workspace-progress-track" aria-label="Investigation progress">
+          <div class="workspace-progress-fill" id="workspaceProgressFill" style="width: 5%;"></div>
+        </div>
+        <div class="workspace-progress-label-row">
+          <span id="currentPhaseLabel" style="font-family: var(--font-mono); font-size: 12px; color: var(--color-ink-secondary);">Starting multi-agent workflow...</span>
+          <span id="progressPercentLabel" style="font-family: var(--font-pixel); font-size: 12px; color: var(--color-charcoal);">5%</span>
+        </div>
       </div>
-      <div class="workspace-progress-label-row">
-        <span id="currentPhaseLabel" style="font-family: var(--font-mono); font-size: 11px; color: var(--color-brown-secondary);">Starting multi-agent workflow...</span>
-        <span id="progressPercentLabel" style="font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--color-brown-dark);">5%</span>
-      </div>
-    </div>
+    </section>
 
     <!-- Error / Notice Container -->
     <div id="workspaceNoticeContainer"></div>
 
-    <!-- Four Agents Minimal Timeline -->
-    <div class="agents-timeline-container" role="region" aria-label="Four Agents Execution Timeline">
+    <!-- Four Agent Stations -->
+    <div class="agents-timeline-container" role="region" aria-label="Four Agent Stations">
 
-      <!-- AGENT 1: Research Agent -->
-      <div class="agent-timeline-row state-pending" id="row_agent_research">
-        <div class="agent-step-num">01</div>
+      <!-- STATION 01: Research Agent (Blue Identity) -->
+      <div class="agent-timeline-row station-blue state-pending" id="row_agent_research">
+        <div class="agent-station-avatar">
+          <div class="agent-step-num">01</div>
+          <svg class="mini-agent-svg" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <rect x="6" y="10" width="28" height="22" rx="6" fill="#426BFF" stroke="#242522" stroke-width="2"/>
+            <rect x="11" y="16" width="7" height="6" rx="2" fill="#FFFFFF" stroke="#242522" stroke-width="1.5"/>
+            <rect x="22" y="16" width="7" height="6" rx="2" fill="#FFFFFF" stroke="#242522" stroke-width="1.5"/>
+            <path d="M5 11 L35 11 L30 5 L10 5 Z" fill="#FFD66B" stroke="#242522" stroke-width="2"/>
+          </svg>
+        </div>
+
         <div class="agent-timeline-main">
           <div class="agent-header-line">
             <div class="agent-title-group">
               <span class="agent-title">Research Agent</span>
-              <span class="agent-role">Discovery & Claim Extraction</span>
+              <span class="agent-role">Discovery &amp; Claim Extraction</span>
             </div>
             <span class="agent-status-tag" id="status_agent_research">PENDING</span>
           </div>
@@ -87,10 +99,9 @@
             Awaiting inquiry dispatch...
           </div>
 
-          <!-- Collapsible Activity Toggle -->
           <div class="agent-activity-collapse">
             <button type="button" class="activity-toggle-btn" data-toggle="activity_agent_research">
-              <span class="toggle-text">View details</span>
+              <span class="toggle-text">View telemetry</span>
               <span class="toggle-arrow">&dtrif;</span>
             </button>
             <div class="agent-activity-box" id="activity_agent_research" style="display: none;">
@@ -102,14 +113,21 @@
         </div>
       </div>
 
-      <!-- AGENT 2: Fact-Checker Agent -->
-      <div class="agent-timeline-row state-pending" id="row_agent_factchecker">
-        <div class="agent-step-num">02</div>
+      <!-- STATION 02: Fact-Checker Agent (Yellow Identity) -->
+      <div class="agent-timeline-row station-yellow state-pending" id="row_agent_factchecker">
+        <div class="agent-station-avatar">
+          <div class="agent-step-num">02</div>
+          <svg class="mini-agent-svg" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <path d="M20 4 L34 10 V20 C34 28 28 34 20 37 C12 34 6 28 6 20 V10 L20 4 Z" fill="#FFD66B" stroke="#242522" stroke-width="2"/>
+            <path d="M14 20 L18 24 L27 15" stroke="#242522" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
         <div class="agent-timeline-main">
           <div class="agent-header-line">
             <div class="agent-title-group">
               <span class="agent-title">Fact-Checker Agent</span>
-              <span class="agent-role">Evidence Corroboration & Verification</span>
+              <span class="agent-role">Evidence Corroboration &amp; Verification</span>
             </div>
             <span class="agent-status-tag" id="status_agent_factchecker">PENDING</span>
           </div>
@@ -120,7 +138,7 @@
 
           <div class="agent-activity-collapse">
             <button type="button" class="activity-toggle-btn" data-toggle="activity_agent_factchecker">
-              <span class="toggle-text">View details</span>
+              <span class="toggle-text">View telemetry</span>
               <span class="toggle-arrow">&dtrif;</span>
             </button>
             <div class="agent-activity-box" id="activity_agent_factchecker" style="display: none;">
@@ -132,14 +150,21 @@
         </div>
       </div>
 
-      <!-- AGENT 3: Conflict Analyst Agent -->
-      <div class="agent-timeline-row state-pending" id="row_agent_conflict">
-        <div class="agent-step-num">03</div>
+      <!-- STATION 03: Conflict Analyst Agent (Lavender Identity) -->
+      <div class="agent-timeline-row station-lavender state-pending" id="row_agent_conflict">
+        <div class="agent-station-avatar">
+          <div class="agent-step-num">03</div>
+          <svg class="mini-agent-svg" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <polygon points="20,5 35,28 5,28" fill="#C8B5F0" stroke="#242522" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M21 25 L16 32 H22 L18 38 L27 29 H21 Z" fill="#FFD66B" stroke="#242522" stroke-width="1.5"/>
+          </svg>
+        </div>
+
         <div class="agent-timeline-main">
           <div class="agent-header-line">
             <div class="agent-title-group">
               <span class="agent-title">Conflict Analyst</span>
-              <span class="agent-role">Discrepancy & Methodology Detection</span>
+              <span class="agent-role">Discrepancy &amp; Methodology Detection</span>
             </div>
             <span class="agent-status-tag" id="status_agent_conflict">PENDING</span>
           </div>
@@ -150,7 +175,7 @@
 
           <div class="agent-activity-collapse">
             <button type="button" class="activity-toggle-btn" data-toggle="activity_agent_conflict">
-              <span class="toggle-text">View details</span>
+              <span class="toggle-text">View telemetry</span>
               <span class="toggle-arrow">&dtrif;</span>
             </button>
             <div class="agent-activity-box" id="activity_agent_conflict" style="display: none;">
@@ -162,14 +187,23 @@
         </div>
       </div>
 
-      <!-- AGENT 4: Report Generator Agent -->
-      <div class="agent-timeline-row state-pending" id="row_agent_report">
-        <div class="agent-step-num">04</div>
+      <!-- STATION 04: Report Generator Agent (Mint & Coral Identity) -->
+      <div class="agent-timeline-row station-mint state-pending" id="row_agent_report">
+        <div class="agent-station-avatar">
+          <div class="agent-step-num">04</div>
+          <svg class="mini-agent-svg" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <rect x="9" y="6" width="22" height="28" rx="4" fill="#B9DCC4" stroke="#242522" stroke-width="2"/>
+            <rect x="13" y="12" width="14" height="4" rx="1" fill="#426BFF"/>
+            <rect x="13" y="19" width="14" height="3" rx="1" fill="#242522"/>
+            <circle cx="29" cy="29" r="7" fill="#FF927D" stroke="#242522" stroke-width="2"/>
+          </svg>
+        </div>
+
         <div class="agent-timeline-main">
           <div class="agent-header-line">
             <div class="agent-title-group">
               <span class="agent-title">Report Generator</span>
-              <span class="agent-role">Synthesis & Intelligence Dossier</span>
+              <span class="agent-role">Synthesis &amp; Intelligence Dossier</span>
             </div>
             <span class="agent-status-tag" id="status_agent_report">PENDING</span>
           </div>
@@ -180,7 +214,7 @@
 
           <div class="agent-activity-collapse">
             <button type="button" class="activity-toggle-btn" data-toggle="activity_agent_report">
-              <span class="toggle-text">View details</span>
+              <span class="toggle-text">View telemetry</span>
               <span class="toggle-arrow">&dtrif;</span>
             </button>
             <div class="agent-activity-box" id="activity_agent_report" style="display: none;">
@@ -194,25 +228,25 @@
 
     </div>
 
-    <!-- Final Completion Banner & Automatic Redirect Action -->
+    <!-- Completion Banner -->
     <div id="dossierReadyBanner" class="dossier-completion-card" style="display: none;">
       <div class="flex items-center justify-between" style="flex-wrap: wrap; gap: var(--space-4);">
         <div>
-          <div class="flex items-center gap-2" style="margin-bottom: 4px;">
+          <div class="flex items-center gap-2" style="margin-bottom: 6px;">
             <span class="badge badge-status-verified">COMPLETED</span>
-            <span style="font-size: 11px; font-family: var(--font-mono); color: var(--color-brown-primary); font-weight: 700;">4 AGENTS FINISHED</span>
+            <span class="text-mono" style="font-size: 11px; font-weight: 700;">4 AGENTS FINISHED</span>
           </div>
-          <h2 style="font-size: var(--text-lg); color: var(--color-brown-dark); margin-bottom: 2px;">
+          <h2 style="font-size: var(--text-xl); color: var(--color-charcoal); margin-bottom: 2px;">
             Research Dossier Ready
           </h2>
-          <p id="redirectCountdownMsg" style="font-size: var(--text-xs); color: var(--color-brown-secondary);">
+          <p id="redirectCountdownMsg" style="font-size: var(--text-xs); color: var(--color-ink-secondary);">
             Opening completed research report...
           </p>
         </div>
 
         <div class="flex items-center gap-3">
           <a href="#" id="viewReportBtn" class="btn btn-primary">
-            View Research Report &rarr;
+            Open Interactive Report &rarr;
           </a>
         </div>
       </div>
@@ -223,8 +257,8 @@
   <!-- Footer -->
   <footer class="site-footer">
     <div class="container footer-bottom">
-      <div>&copy; 2026 UNCOVER Research Systems &middot; PromptWars X Agent X 2.0 (PS03)</div>
-      <div>The Annotated Research Lab &middot; Multi-Agent Intelligence</div>
+      <div>&copy; 2026 UNCOVER Research Studio &middot; Multi-Agent Investigation</div>
+      <div>Go Beyond Information. Uncover the Truth.</div>
     </div>
   </footer>
 

@@ -175,7 +175,7 @@ function renderReport(record) {
         <div class="report-stat-label">Indexed Sources</div>
       </div>
       <div class="report-stat-card">
-        <div class="report-stat-num" style="color: #6C8417;">${verifiedCount}</div>
+        <div class="report-stat-num" style="color: #2D7A4D;">${verifiedCount}</div>
         <div class="report-stat-label">Supported Claims</div>
       </div>
       <div class="report-stat-card">
@@ -255,7 +255,7 @@ function renderReport(record) {
             
             ${lenVerified > 0 ? `
               <circle class="chart-segment" data-filter="VERIFIED" cx="80" cy="80" r="${radius}" fill="none" 
-                stroke="#BDDF35" stroke-width="16"
+                stroke="#B9DCC4" stroke-width="16"
                 stroke-dasharray="${lenVerified.toFixed(1)} ${circ.toFixed(1)}"
                 stroke-dashoffset="${offVerified.toFixed(1)}" />
             ` : ''}
@@ -292,7 +292,7 @@ function renderReport(record) {
         <div class="chart-legend-list">
           <button type="button" class="chart-legend-item ${currentClaimFilter === 'VERIFIED' ? 'active' : ''}" data-filter="VERIFIED">
             <span class="chart-legend-label">
-              <span class="chart-legend-dot" style="background: #BDDF35;"></span>
+              <span class="chart-legend-dot" style="background: #B9DCC4;"></span>
               Fully Supported Claims
             </span>
             <span class="chart-legend-count">${verifiedCount} (${(pctVerified * 100).toFixed(0)}%)</span>
@@ -662,10 +662,10 @@ function renderEvidenceNetworkSvg(query, claims, sources) {
         const borderColor = isDisputedClaim ? "var(--color-coral-signal)" : (isVerified(c.status) ? "var(--color-acid-lime)" : "var(--color-violet-signal)");
         return `
           <g class="network-interactive-node node-claim" data-node-type="claim" data-node-id="${c.id || i}" data-node-text="${escapeHtml(c.statement)}" transform="translate(${claimX}, 130)">
-            <rect width="160" height="54" rx="6" fill="#172B3A" stroke="${borderColor}" stroke-width="1.8"/>
+            <rect width="160" height="54" rx="6" fill="#242522" stroke="${borderColor}" stroke-width="2"/>
             <text x="10" y="18" font-family="var(--font-mono)" font-size="9" fill="${borderColor}" font-weight="700">CLAIM #${i + 1} &bull; ${isDisputedClaim ? 'CONTRADICTED' : 'SUPPORTED'}</text>
             <text x="10" y="34" font-family="var(--font-display)" font-size="10.5" fill="#FFFFFF" font-weight="600">${escapeHtml(c.statement.slice(0, 22))}...</text>
-            <text x="10" y="46" font-family="var(--font-mono)" font-size="8.5" fill="var(--color-muted-grey)">Certainty: ${Math.round((c.confidenceScore || 0.85) * 100)}%</text>
+            <text x="10" y="46" font-family="var(--font-mono)" font-size="8.5" fill="#B9D8F5">Certainty: ${Math.round((c.confidenceScore || 0.85) * 100)}%</text>
           </g>
         `;
       }).join('')}
@@ -678,10 +678,10 @@ function renderEvidenceNetworkSvg(query, claims, sources) {
         return `
           <path class="network-path-link" data-source-id="${s.id || i}" 
             d="M ${claimX + 80} 184 C ${claimX + 80} 220 ${sourceX + 70} 220 ${sourceX + 70} 250" 
-            stroke="rgba(255, 255, 255, 0.4)" stroke-width="1.5" stroke-dasharray="3 3"/>
+            stroke="rgba(247, 246, 242, 0.45)" stroke-width="1.5" stroke-dasharray="3 3"/>
 
           <g class="network-interactive-node node-source" data-node-type="source" data-node-title="${escapeHtml(s.title)}" data-node-publisher="${escapeHtml(s.publisher || 'Web')}" transform="translate(${sourceX}, 250)">
-            <rect width="140" height="42" rx="5" fill="#243B4D" stroke="rgba(255, 255, 255, 0.25)" stroke-width="1.2"/>
+            <rect width="140" height="42" rx="5" fill="#32342F" stroke="#B9D8F5" stroke-width="1.4"/>
             <text x="10" y="16" font-family="var(--font-mono)" font-size="9" fill="var(--color-acid-lime)" font-weight="700">${escapeHtml(s.citationKey || `[src_0${i + 1}]`)}</text>
             <text x="10" y="32" font-family="var(--font-body)" font-size="9.5" fill="#FFFFFF">${escapeHtml((s.publisher || s.title).slice(0, 18))}</text>
           </g>

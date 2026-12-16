@@ -96,10 +96,10 @@
    ========================================================================== */
 .report-paper {
   background: #FFFFFF;
-  border: 1.5px solid var(--color-pencil-border);
+  border: 2.5px solid var(--color-charcoal);
   border-radius: var(--radius-lg);
   padding: clamp(24px, 5vw, 48px);
-  box-shadow: 0 8px 32px rgba(23, 43, 58, 0.06);
+  box-shadow: var(--shadow-pixel-lg);
   position: relative;
 }
 
@@ -199,12 +199,13 @@
    5. INTERACTIVE EVIDENCE NETWORK GRAPH (Question -> Claims -> Sources)
    ========================================================================== */
 .evidence-network-panel {
-  background: var(--color-deep-ink);
+  background: var(--color-charcoal);
   color: #FFFFFF;
+  border: 2.5px solid var(--color-charcoal);
   border-radius: var(--radius-lg);
   padding: var(--space-6);
   margin-bottom: var(--space-8);
-  box-shadow: 0 8px 32px rgba(23, 43, 58, 0.2);
+  box-shadow: 7px 7px 0 var(--color-research-blue);
   position: relative;
   overflow: hidden;
 }
@@ -273,11 +274,11 @@
    ========================================================================== */
 .evidence-visuals-panel {
   background: #FFFFFF;
-  border: 1.5px solid var(--color-pencil-border);
+  border: 2px solid var(--color-charcoal);
   border-radius: var(--radius-md);
   padding: var(--space-6);
   margin-bottom: var(--space-8);
-  box-shadow: var(--shadow-subtle);
+  box-shadow: var(--shadow-pixel-sm);
 }
 
 .visuals-panel-header {
@@ -628,22 +629,22 @@
 .stack-layer-card[data-layer="1"] {
   transform: translateZ(10px) translateY(18px) scale(0.97);
   z-index: 3;
-  background: #FCFDF8;
-  border-top: 4px solid #BDDF35;
+  background: #F4FBF6;
+  border-top: 5px solid var(--color-mint);
 }
 
 .stack-layer-card[data-layer="2"] {
   transform: translateZ(-20px) translateY(36px) scale(0.94);
   z-index: 2;
-  background: #FFF9F8;
-  border-top: 4px solid var(--color-coral-signal);
+  background: #FFF7F5;
+  border-top: 5px solid var(--color-coral);
 }
 
 .stack-layer-card[data-layer="3"] {
   transform: translateZ(-50px) translateY(54px) scale(0.91);
   z-index: 1;
-  background: var(--color-warm-paper);
-  border-top: 4px solid var(--color-muted-grey);
+  background: var(--color-cream);
+  border-top: 5px solid var(--color-lavender);
 }
 
 .stack-perspective-stage.flat-mode .stack-layers-group {
@@ -733,33 +734,34 @@
 
 .claim-item-card {
   background: #FFFFFF;
-  border: 1.5px solid var(--color-pencil-border);
+  border: 2px solid var(--color-charcoal);
   border-radius: var(--radius-md);
   padding: var(--space-4) var(--space-5);
   margin-bottom: var(--space-3);
-  transition: all var(--transition-fast);
+  box-shadow: 3px 3px 0 var(--color-charcoal);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
   position: relative;
 }
 
 .claim-item-card:hover {
-  border-color: var(--color-deep-ink);
-  box-shadow: 0 4px 16px rgba(23, 43, 58, 0.06);
+  transform: translate(-1px, -2px);
+  box-shadow: 5px 5px 0 var(--color-charcoal);
 }
 
 .claim-item-card.status-verified {
-  border-left: 4px solid #99B935;
+  border-left: 6px solid var(--color-mint);
 }
 
 .claim-item-card.status-partially {
-  border-left: 4px solid var(--color-violet-signal);
+  border-left: 6px solid var(--color-warm-yellow);
 }
 
 .claim-item-card.status-disputed {
-  border-left: 4px solid var(--color-coral-signal);
+  border-left: 6px solid var(--color-coral);
 }
 
 .claim-item-card.status-unverified {
-  border-left: 4px solid var(--color-muted-grey);
+  border-left: 6px solid var(--color-lavender);
 }
 
 .claim-header-row {
@@ -865,9 +867,9 @@
 }
 
 .consensus-high {
-  background: rgba(215, 243, 106, 0.25);
-  border: 1.5px solid #BDDF35;
-  color: var(--color-deep-ink);
+  background: var(--color-mint-soft);
+  border: 2px solid var(--color-charcoal);
+  color: var(--color-charcoal);
 }
 
 .consensus-moderate {
