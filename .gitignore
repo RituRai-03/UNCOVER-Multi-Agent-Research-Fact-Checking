@@ -18,15 +18,15 @@ ui-debug.log
 # Environment & Secrets (Never commit secrets!)
 .env
 .env.*
-!.env.example
-!server/.env.example
-!client/.env.example
 functions/.env
 functions/.env.*
 server/.env
 server/.env.*
 client/.env
 client/.env.*
+!.env.example
+!server/.env.example
+!client/.env.example
 *.secret.local
 service-account*.json
 

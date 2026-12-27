@@ -1,0 +1,116 @@
+/**
+ * UNCOVER - Centralized Backend Environment Configuration
+ * Loads server/.env and server/.env.local safely without exposing secrets.
+ */
+
+const path = require("path");
+const fs = require("fs");
+const dotenv = require("dotenv");
+
+function loadEnvFiles() {
+  const serverRoot = path.resolve(__dirname, "../..");
+  const candidateFiles = [
+    path.join(serverRoot, ".env.local"),
+    path.join(serverRoot, ".env")
+  ];
+
+  for (const filePath of candidateFiles) {
+    if (fs.existsSync(filePath)) {
+      dotenv.config({ path: filePath, override: false });
+    }
+  }
+}
+
+loadEnvFiles();
+
+function parseAllowedOrigins() {
+  const raw = [
+    process.env.CLIENT_URL || "",
+    process.env.ALLOWED_ORIGINS || ""
+  ]
+    .join(",")
+    .split(",")
+    .map((origin) => origin.trim().replace(/\/$/, ""))
+    .filter(Boolean);
+
+  const unique = new Set(raw);
+
+  // Include standard local dev origins only in non-production environments
+  if ((process.env.NODE_ENV || "development") !== "production") {
+    unique.add("http://localhost:5173");
+    unique.add("http://127.0.0.1:5173");
+    unique.add("http://localhost:3000");
+    unique.add("http://127.0.0.1:5500");
+  }
+
+  return Array.from(unique);
+}
+
+function getConfig() {
+  const nodeEnv = process.env.NODE_ENV || "development";
+  const port = Number(process.env.PORT) || 5000;
+
+  return {
+    nodeEnv,
+    isProduction: nodeEnv === "production",
+    port,
+    host: process.env.HOST || "0.0.0.0",
+    clientUrl: (process.env.CLIENT_URL || "http://localhost:5173").replace(/\/$/, ""),
+    allowedOrigins: parseAllowedOrigins(),
+    ai: {
+      model: process.env.GEMINI_MODEL || "gemini-3.1-flash-lite",
+      temperature: 0.2,
+      timeoutMs: 24000
+    },
+    search: {
+      timeoutMs: 14000,
+      maxResults: {
+        standard: 4,
+        deep: 7
+      }
+    },
+    rateLimit: {
+      windowMs: Number(process.env.RATE_LIMIT_WINDOW_MS) || 60 * 1000,
+      maxRequests: Number(process.env.RATE_LIMIT_MAX) || 60,
+      researchMaxRequests: Number(process.env.RESEARCH_RATE_LIMIT_MAX) || 25
+    },
+    service: {
+      name: "UNCOVER Multi-Agent Research API",
+      version: "2.0.0"
+    }
+  };
+}
+
+/**
+ * Retrieve server-side API secrets cleanly at request time.
+ */
+function getApiSecrets() {
+  return {
+    tavilyKey: process.env.TAVILY_API_KEY ? process.env.TAVILY_API_KEY.trim() : null,
+    geminiKey: process.env.GEMINI_API_KEY ? process.env.GEMINI_API_KEY.trim() : null
+  };
+}
+
+/**
+ * Validate required runtime API keys without throwing at server boot
+ * (allowing /api/v1/health to accurately report readiness).
+ */
+function validateApiSecrets() {
+  const { tavilyKey, geminiKey } = getApiSecrets();
+  const missing = [];
+  if (!tavilyKey) missing.push("TAVILY_API_KEY");
+  if (!geminiKey) missing.push("GEMINI_API_KEY");
+  return {
+    ready: missing.length === 0,
+    missing,
+    hasTavilyKey: Boolean(tavilyKey),
+    hasGeminiKey: Boolean(geminiKey)
+  };
+}
+
+module.exports = {
+  getConfig,
+  getApiSecrets,
+  validateApiSecrets,
+  parseAllowedOrigins
+};
