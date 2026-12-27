@@ -7,7 +7,10 @@
   "scripts": {
     "start": "npx serve public -l 3000",
     "start:server": "node functions/server.js",
-    "test": "npm --prefix functions test && node test/frontend.test.js && node test/assets.test.js && node tests/baseline.smoke.test.js",
+    "start:mern-server": "node server/src/server.js",
+    "dev:server": "npm --prefix server run dev",
+    "test": "npm --prefix server test && npm --prefix functions test && node test/frontend.test.js && node test/assets.test.js && node tests/baseline.smoke.test.js",
+    "test:server": "npm --prefix server test",
     "test:legacy": "npm --prefix functions test && node test/frontend.test.js && node test/assets.test.js",
     "test:baseline": "node tests/baseline.smoke.test.js",
     "test:backend": "npm --prefix functions test",
