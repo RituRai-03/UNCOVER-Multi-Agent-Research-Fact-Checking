@@ -12,6 +12,31 @@ export default defineConfig({
       }
     }
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return;
+          if (id.includes('recharts') || id.includes('d3-')) {
+            return 'vendor-recharts';
+          }
+          if (id.includes('gsap')) {
+            return 'vendor-gsap';
+          }
+          if (id.includes('framer-motion')) {
+            return 'vendor-motion';
+          }
+          if (id.includes('lucide-react')) {
+            return 'vendor-icons';
+          }
+          if (id.includes('react-router')) {
+            return 'vendor-router';
+          }
+          return 'vendor-react';
+        }
+      }
+    }
+  },
   test: {
     environment: 'jsdom',
     globals: true,

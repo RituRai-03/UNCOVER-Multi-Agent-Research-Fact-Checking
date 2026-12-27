@@ -56,14 +56,14 @@ describe('App routing, ProtectedRoute, Auth pages, and Navbar', () => {
     expect(await screen.findByRole('heading', { name: /Sign in to UNCOVER/i })).toBeInTheDocument();
   });
 
-  it('renders NotFoundPage on unknown routes', () => {
+  it('renders NotFoundPage on unknown routes', async () => {
     render(
       <MemoryRouter initialEntries={['/non-existent-route']}>
         <App />
       </MemoryRouter>
     );
 
-    expect(screen.getByText(/404/i)).toBeInTheDocument();
+    expect(await screen.findByText(/404/i)).toBeInTheDocument();
   });
 
   it('validates LoginPage inputs and calls login on valid submission', async () => {
