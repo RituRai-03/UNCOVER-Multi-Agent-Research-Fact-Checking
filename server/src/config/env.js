@@ -72,13 +72,31 @@ function getConfig() {
     rateLimit: {
       windowMs: Number(process.env.RATE_LIMIT_WINDOW_MS) || 60 * 1000,
       maxRequests: Number(process.env.RATE_LIMIT_MAX) || 60,
-      researchMaxRequests: Number(process.env.RESEARCH_RATE_LIMIT_MAX) || 25
+      researchMaxRequests: Number(process.env.RESEARCH_RATE_LIMIT_MAX) || 25,
+      authMaxRequests: Number(process.env.AUTH_RATE_LIMIT_MAX) || 20
+    },
+    mongo: {
+      configured: Boolean(process.env.MONGODB_URI && process.env.MONGODB_URI.trim()),
+      dbName: (process.env.MONGODB_DB_NAME || "uncover").trim() || "uncover"
+    },
+    jwt: {
+      configured: Boolean(process.env.JWT_SECRET && process.env.JWT_SECRET.trim()),
+      expiresIn: (process.env.JWT_EXPIRES_IN || "7d").trim() || "7d"
     },
     service: {
       name: "UNCOVER Multi-Agent Research API",
       version: "2.0.0"
     }
   };
+}
+
+/**
+ * Retrieve JWT secret strictly from environment variables (never hardcoded).
+ */
+function getJwtConfig() {
+  const secret = process.env.JWT_SECRET ? process.env.JWT_SECRET.trim() : "";
+  const expiresIn = (process.env.JWT_EXPIRES_IN || "7d").trim() || "7d";
+  return { secret, expiresIn };
 }
 
 /**
@@ -112,5 +130,6 @@ module.exports = {
   getConfig,
   getApiSecrets,
   validateApiSecrets,
+  getJwtConfig,
   parseAllowedOrigins
 };
