@@ -202,9 +202,120 @@ npm run test:frontend
 
 ---
 
-## 8. Firebase Production Deployment Instructions
+## 8. MERN Stack Architecture & Local Setup (`feat/mern-migration`)
 
-Deploying UNCOVER to production takes under two minutes:
+In addition to the legacy static (`public/`) and Firebase/Express (`functions/`) stack, UNCOVER includes a full **MERN Stack** implementation (`client/` + `server/`):
+
+- **Frontend (`client/`):** React 18, Vite 6, React Router 6 (route-level `React.lazy()` + `Suspense`), GSAP + ScrollTrigger, Framer Motion, Recharts, Lucide React.
+- **Backend (`server/`):** Node.js, Express 4, Helmet, CORS allowlist, express-rate-limit, Zod validation, centralized error handling.
+- **Database & Auth:** MongoDB Atlas via Mongoose (`User`, `ResearchHistory`, `ResearchReport`), `bcryptjs` password hashing, and JWT Bearer authentication.
+- **AI & Search:** Preserved 4-agent pipeline (`ResearchAgent`, `FactCheckerAgent`, `ConflictAnalystAgent`, `ReportGeneratorAgent`) using Tavily Search API and Google Gemini API.
+
+### Folder Structure
+
+```text
+UNCOVER-Multi-Agent-Research-Fact-Checking/
+├── client/                  # React + Vite frontend
+│   ├── src/
+│   │   ├── assets/          # Cosmic visual assets & SVG emblems
+│   │   ├── components/      # Common, Workspace, and Report components
+│   │   ├── context/         # AuthContext & ResearchContext
+│   │   ├── layouts/         # MainLayout
+│   │   ├── pages/           # Landing, Login, Register, Workspace, History, Report, Profile, NotFound
+│   │   ├── services/        # Centralized API, Auth, and Research HTTP clients
+│   │   ├── styles/          # Design tokens, global styles, print styles, landing styles
+│   │   ├── tests/           # Vitest + React Testing Library suite
+│   │   └── utils/           # Demo datasets & report normalizer/markdown exporter
+│   └── vite.config.js
+├── server/                  # Modular Express + MongoDB Atlas backend
+│   ├── src/
+│   │   ├── config/          # Environment validation & MongoDB connection lifecycle
+│   │   ├── controllers/     # Auth, Health, Research, Report controllers
+│   │   ├── middleware/      # JWT auth, CORS, rate limiter, logger, error handler
+│   │   ├── models/          # User, ResearchHistory, ResearchReport Mongoose schemas
+│   │   ├── routes/          # /api/v1 & /api route mounts
+│   │   ├── services/        # Preserved 4-agent orchestrator, Gemini, Tavily, auth, persistence
+│   │   └── validators/      # Zod request schemas
+│   └── tests/               # Server foundation, AI compatibility, and Auth/DB tests
+├── public/                  # Legacy vanilla frontend (preserved)
+├── functions/               # Legacy Firebase/Express backend (preserved)
+└── docs/                    # Migration plan and architecture notes
+```
+
+### Environment Variables (Server-Side Only)
+
+Copy `server/.env.example` to `server/.env` and configure:
+
+- `NODE_ENV` (`development` or `production`)
+- `PORT` (default `5000`)
+- `CLIENT_URL` / `ALLOWED_ORIGINS` (CORS allowlist, e.g. `http://localhost:5173`)
+- `MONGODB_URI` (MongoDB Atlas connection string targeting the `uncover` database)
+- `JWT_SECRET` (strong random secret for signing JWT access tokens)
+- `JWT_EXPIRES_IN` (e.g. `7d`)
+- `TAVILY_API_KEY` (Tavily Search API key)
+- `GEMINI_API_KEY` (Google Gemini API key)
+- `GEMINI_MODEL` (e.g. `gemini-3.1-flash-lite`)
+
+Optional frontend override (`client/.env.example` → `client/.env`):
+- `VITE_API_BASE_URL` (defaults to `/api/v1`, proxied by Vite in local dev to `http://127.0.0.1:5000`)
+
+### Running the MERN Stack Locally
+
+```bash
+# 1. Install dependencies (root, server, client)
+npm --prefix server install
+npm --prefix client install
+
+# 2. Start the Express + MongoDB Atlas backend (port 5000)
+npm --prefix server run dev
+
+# 3. Start the React + Vite frontend (port 5173, in a second terminal)
+npm --prefix client run dev
+```
+
+### Running All Tests & Production Build
+
+```bash
+# Server + legacy backend/frontend + baseline smoke tests
+npm test
+
+# Client Vitest test suite
+npm --prefix client test
+
+# Client production build (outputs to client/dist/)
+npm --prefix client run build
+```
+
+### REST API Endpoints (`/api/v1`)
+
+| Method | Endpoint | Auth | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/v1/health` | Public | Reports live MongoDB connection health (`healthy` / `degraded`) and API key readiness |
+| `POST` | `/api/v1/auth/register` | Public | Registers a new user with normalized email, bcryptjs hash, and JWT |
+| `POST` | `/api/v1/auth/login` | Public | Authenticates user credentials and returns a signed JWT |
+| `GET` | `/api/v1/auth/me` | Bearer JWT | Returns the authenticated user's profile |
+| `POST` | `/api/v1/research` | Bearer JWT | Executes a 4-agent research stage and persists history + report |
+| `GET` | `/api/v1/research/history` | Bearer JWT | Lists authenticated user's research history (filterable by `status` and `q`) |
+| `GET` | `/api/v1/research/history/:id` | Bearer JWT | Retrieves a specific owned history item |
+| `DELETE` | `/api/v1/research/history/:id` | Bearer JWT | Deletes an owned history item and its linked report |
+| `GET` | `/api/v1/reports` | Bearer JWT | Lists authenticated user's saved research reports |
+| `GET` | `/api/v1/reports/:id` | Bearer JWT | Retrieves an owned research report by report ID or history ID |
+
+### Production Deployment Notes
+
+- **Legacy Deployment (currently live on `main`):**
+  - Frontend: `https://uncover-multi-agent-research-fact-c.vercel.app/`
+  - Backend: `https://uncover-backend-d8tn.onrender.com/`
+- **MERN Deployment (`feat/mern-migration`):**
+  - Deploy `server/` as a Node.js Web Service (`npm start` in `server/`) with `MONGODB_URI`, `JWT_SECRET`, `TAVILY_API_KEY`, `GEMINI_API_KEY`, `CLIENT_URL`, and `ALLOWED_ORIGINS` set in the host's environment settings.
+  - Deploy `client/` as a static Vite build (`npm run build` in `client/`, output `client/dist/`) with `VITE_API_BASE_URL` (or platform rewrites) pointing to the deployed MERN API.
+  - **Known Limitations:** External live research depends on Tavily and Gemini API quotas; live browser visual verification of scroll animations requires a real browser session.
+
+---
+
+## 9. Legacy Firebase Production Deployment Instructions
+
+Deploying the legacy Firebase setup:
 
 ```bash
 # 1. Log in to Firebase CLI
@@ -226,7 +337,7 @@ Your live web application will be accessible at:
 
 ---
 
-## 9. License
+## 10. License
 
 Built for **PromptWars X Agent X 2.0 (Problem Statement PS03)**.  
 Released under the MIT License.
