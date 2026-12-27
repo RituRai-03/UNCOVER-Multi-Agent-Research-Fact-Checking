@@ -4,12 +4,14 @@
 
 const express = require("express");
 const healthRoutes = require("./healthRoutes");
+const { createAuthRouter } = require("./authRoutes");
 const { createResearchRouter } = require("./researchRoutes");
 
 function createApiRouter(options = {}) {
   const router = express.Router();
 
   router.use("/health", healthRoutes);
+  router.use("/auth", createAuthRouter(options));
   router.use("/research", createResearchRouter(options));
 
   return router;
