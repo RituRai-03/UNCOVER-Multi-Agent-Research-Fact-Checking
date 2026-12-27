@@ -1,0 +1,20 @@
+/**
+ * UNCOVER - Versioned REST API Router (/api/v1 & /api compatibility mount)
+ */
+
+const express = require("express");
+const healthRoutes = require("./healthRoutes");
+const { createResearchRouter } = require("./researchRoutes");
+
+function createApiRouter(options = {}) {
+  const router = express.Router();
+
+  router.use("/health", healthRoutes);
+  router.use("/research", createResearchRouter(options));
+
+  return router;
+}
+
+module.exports = {
+  createApiRouter
+};
