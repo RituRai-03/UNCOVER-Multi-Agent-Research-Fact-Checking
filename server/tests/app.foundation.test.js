@@ -22,6 +22,11 @@ async function startTestServer(options = {}) {
   });
 }
 
+function bypassAuthMiddleware(req, _res, next) {
+  req.user = { id: "507f1f77bcf86cd799439011", name: "Test User", email: "test@uncover.dev" };
+  next();
+}
+
 async function runFoundationTests() {
   console.log("=================================================");
   console.log("  RUNNING UNCOVER SERVER FOUNDATION TEST SUITE");
@@ -186,7 +191,7 @@ async function runFoundationTests() {
 
   // Test 7: Request Validation on POST /api/v1/research
   await test("POST /api/v1/research rejects invalid queries, steps, and depths cleanly", async () => {
-    const { server, baseUrl } = await startTestServer();
+    const { server, baseUrl } = await startTestServer({ authMiddleware: bypassAuthMiddleware });
     try {
       // Empty query
       const rEmpty = await fetch(`${baseUrl}/api/v1/research`, {
@@ -235,7 +240,7 @@ async function runFoundationTests() {
     delete process.env.TAVILY_API_KEY;
     delete process.env.GEMINI_API_KEY;
 
-    const { server, baseUrl } = await startTestServer();
+    const { server, baseUrl } = await startTestServer({ authMiddleware: bypassAuthMiddleware });
     try {
       const res = await fetch(`${baseUrl}/api/v1/research`, {
         method: "POST",

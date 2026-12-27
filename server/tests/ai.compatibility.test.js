@@ -249,7 +249,12 @@ async function runCompatibilityTests() {
     };
 
     try {
-      const app = createApp();
+      const app = createApp({
+        authMiddleware: (req, _res, next) => {
+          req.user = { id: "507f1f77bcf86cd799439011", name: "Test User", email: "test@uncover.dev" };
+          next();
+        }
+      });
       const started = await new Promise((resolve) => {
         const s = app.listen(0, "127.0.0.1", () => resolve({ s, port: s.address().port }));
       });
