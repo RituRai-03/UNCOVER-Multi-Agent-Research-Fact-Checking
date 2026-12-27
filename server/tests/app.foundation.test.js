@@ -63,7 +63,7 @@ async function runFoundationTests() {
   });
 
   // Test 2: Health Endpoints (/api/v1/health & /api/health)
-  await test("GET /api/v1/health and /api/health return healthy JSON without exposing secrets", async () => {
+  await test("GET /api/v1/health and /api/health report accurate degraded DB status without exposing secrets", async () => {
     const { server, baseUrl } = await startTestServer();
     try {
       for (const path of ["/api/v1/health", "/api/health"]) {
@@ -71,12 +71,13 @@ async function runFoundationTests() {
         assert.strictEqual(res.status, 200);
         const body = await res.json();
         assert.strictEqual(body.success, true);
-        assert.strictEqual(body.status, "healthy");
-        assert.strictEqual(body.message, "UNCOVER API is running");
+        assert.strictEqual(body.status, "degraded");
+        assert.strictEqual(body.database.connected, false);
         assert.strictEqual(typeof body.liveApisReady, "boolean");
         const serialized = JSON.stringify(body);
         assert.ok(!serialized.includes("tvly-"), "Must never expose Tavily key");
         assert.ok(!serialized.includes("AIza"), "Must never expose Gemini key");
+        assert.ok(!serialized.includes("mongodb+srv"), "Must never expose MongoDB URI");
       }
     } finally {
       server.close();
