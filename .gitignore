@@ -1,6 +1,12 @@
 # Dependencies
 node_modules/
 functions/node_modules/
+server/node_modules/
+client/node_modules/
+
+# Frontend Build Output
+client/dist/
+client/.vite/
 
 # Firebase Cache & Emulators
 .firebase/
@@ -11,10 +17,16 @@ ui-debug.log
 
 # Environment & Secrets (Never commit secrets!)
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+!server/.env.example
+!client/.env.example
 functions/.env
 functions/.env.*
+server/.env
+server/.env.*
+client/.env
+client/.env.*
 *.secret.local
 service-account*.json
 
