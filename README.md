@@ -255,6 +255,8 @@ Copy `server/.env.example` to `server/.env` and configure:
 - `TAVILY_API_KEY` (Tavily Search API key)
 - `GEMINI_API_KEY` (Google Gemini API key)
 - `GEMINI_MODEL` (e.g. `gemini-3.1-flash-lite`)
+- `RESEND_API_KEY` (Resend API key for password reset emails)
+- `RESEND_FROM_EMAIL` (Verified Resend sender address, e.g. `UNCOVER <noreply@yourdomain.com>`)
 
 Optional frontend override (`client/.env.example` → `client/.env`):
 - `VITE_API_BASE_URL` (defaults to `/api/v1`, proxied by Vite in local dev to `http://127.0.0.1:5000`)
@@ -293,6 +295,8 @@ npm --prefix client run build
 | `GET` | `/api/v1/health` | Public | Reports live MongoDB connection health (`healthy` / `degraded`) and API key readiness |
 | `POST` | `/api/v1/auth/register` | Public | Registers a new user with normalized email, bcryptjs hash, and JWT |
 | `POST` | `/api/v1/auth/login` | Public | Authenticates user credentials and returns a signed JWT |
+| `POST` | `/api/v1/auth/forgot-password` | Public | Generates a 15-minute single-use SHA-256 reset token and sends a Resend email (generic response) |
+| `POST` | `/api/v1/auth/reset-password` | Public | Validates reset token & password strength, updates bcryptjs hash, invalidates prior sessions |
 | `GET` | `/api/v1/auth/me` | Bearer JWT | Returns the authenticated user's profile |
 | `POST` | `/api/v1/research` | Bearer JWT | Executes a 4-agent research stage and persists history + report |
 | `GET` | `/api/v1/research/history` | Bearer JWT | Lists authenticated user's research history (filterable by `status` and `q`) |

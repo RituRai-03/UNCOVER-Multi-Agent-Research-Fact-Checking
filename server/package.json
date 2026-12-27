@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "test": "node tests/app.foundation.test.js && node tests/ai.compatibility.test.js && node tests/auth.database.test.js"
+    "test": "node tests/app.foundation.test.js && node tests/ai.compatibility.test.js && node tests/auth.database.test.js && node tests/passwordReset.test.js"
   },
   "engines": {
     "node": ">=18"

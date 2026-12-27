@@ -42,6 +42,17 @@ async function requireAuth(req, _res, next) {
       throw new ApiError(401, "User account no longer exists or token is invalid.", "UNAUTHORIZED");
     }
 
+    if (
+      typeof decoded.tv === "number" &&
+      decoded.tv !== (typeof user.tokenVersion === "number" ? user.tokenVersion : 0)
+    ) {
+      throw new ApiError(
+        401,
+        "Session invalidated after password reset. Please sign in again.",
+        "TOKEN_INVALIDATED"
+      );
+    }
+
     req.user = {
       id: String(user._id),
       name: user.name,

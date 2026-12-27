@@ -26,7 +26,8 @@ function signAccessToken(user) {
   const payload = {
     sub: String(user._id || user.id),
     email: user.email,
-    name: user.name
+    name: user.name,
+    tv: typeof user.tokenVersion === "number" ? user.tokenVersion : 0
   };
 
   return jwt.sign(payload, secret, {

@@ -36,3 +36,19 @@ export async function fetchCurrentUser() {
 export function logoutUser() {
   clearStoredSession();
 }
+
+export async function requestPasswordReset({ email }) {
+  return await apiRequest('/auth/forgot-password', {
+    method: 'POST',
+    body: { email },
+    skipAuth: true
+  });
+}
+
+export async function confirmPasswordReset({ token, password }) {
+  return await apiRequest('/auth/reset-password', {
+    method: 'POST',
+    body: { token, password },
+    skipAuth: true
+  });
+}

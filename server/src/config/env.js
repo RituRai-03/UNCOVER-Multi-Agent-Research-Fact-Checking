@@ -73,7 +73,8 @@ function getConfig() {
       windowMs: Number(process.env.RATE_LIMIT_WINDOW_MS) || 60 * 1000,
       maxRequests: Number(process.env.RATE_LIMIT_MAX) || 60,
       researchMaxRequests: Number(process.env.RESEARCH_RATE_LIMIT_MAX) || 25,
-      authMaxRequests: Number(process.env.AUTH_RATE_LIMIT_MAX) || 20
+      authMaxRequests: Number(process.env.AUTH_RATE_LIMIT_MAX) || 20,
+      passwordResetMaxRequests: Number(process.env.PASSWORD_RESET_RATE_LIMIT_MAX) || 5
     },
     mongo: {
       configured: Boolean(process.env.MONGODB_URI && process.env.MONGODB_URI.trim()),
@@ -126,10 +127,23 @@ function validateApiSecrets() {
   };
 }
 
+function getEmailConfig() {
+  const apiKey = process.env.RESEND_API_KEY ? process.env.RESEND_API_KEY.trim() : "";
+  const fromEmail = process.env.RESEND_FROM_EMAIL ? process.env.RESEND_FROM_EMAIL.trim() : "";
+  const clientUrl = (process.env.CLIENT_URL || "http://localhost:5173").trim().replace(/\/$/, "");
+  return {
+    apiKey,
+    fromEmail,
+    clientUrl,
+    configured: Boolean(apiKey && fromEmail)
+  };
+}
+
 module.exports = {
   getConfig,
   getApiSecrets,
   validateApiSecrets,
   getJwtConfig,
+  getEmailConfig,
   parseAllowedOrigins
 };

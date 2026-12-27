@@ -1,7 +1,7 @@
 /**
  * UNCOVER - User Mongoose Model
- * Enforces normalized unique email, strong validation, and automatic
- * omission of passwordHash from serialized JSON outputs.
+ * Enforces normalized unique email, strong validation, password-reset token hash
+ * storage, session invalidation timestamp, and omission of sensitive fields.
  */
 
 const mongoose = require("mongoose");
@@ -29,6 +29,25 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: [true, "Password hash is required."],
       select: false
+    },
+    resetPasswordTokenHash: {
+      type: String,
+      default: null,
+      select: false,
+      index: { sparse: true }
+    },
+    resetPasswordExpiresAt: {
+      type: Date,
+      default: null,
+      select: false
+    },
+    passwordChangedAt: {
+      type: Date,
+      default: null
+    },
+    tokenVersion: {
+      type: Number,
+      default: 0
     }
   },
   {
@@ -36,6 +55,8 @@ const userSchema = new mongoose.Schema(
     toJSON: {
       transform(_doc, ret) {
         delete ret.passwordHash;
+        delete ret.resetPasswordTokenHash;
+        delete ret.resetPasswordExpiresAt;
         delete ret.__v;
         return ret;
       }
@@ -43,6 +64,8 @@ const userSchema = new mongoose.Schema(
     toObject: {
       transform(_doc, ret) {
         delete ret.passwordHash;
+        delete ret.resetPasswordTokenHash;
+        delete ret.resetPasswordExpiresAt;
         delete ret.__v;
         return ret;
       }
@@ -50,6 +73,6 @@ const userSchema = new mongoose.Schema(
   }
 );
 
-userSchema.index({ email: 1 }, { unique: true });
+
 
 module.exports = mongoose.models.User || mongoose.model("User", userSchema);
