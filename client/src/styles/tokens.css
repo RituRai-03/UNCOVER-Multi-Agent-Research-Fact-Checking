@@ -1,0 +1,74 @@
+/**
+ * UNCOVER Cosmic Editorial Design Tokens
+ * Inspired by spatial editorial storytelling: deep void black, midnight navy,
+ * controlled electric lime accent, muted cosmic blue, restrained violet & silver typography.
+ */
+
+:root {
+  /* Cosmic Surfaces */
+  --bg-void: #06080F;
+  --bg-midnight: #0C1222;
+  --bg-nebula: #131B31;
+  --bg-surface: rgba(19, 27, 49, 0.78);
+  --bg-surface-solid: #11182D;
+  --bg-surface-hover: #182342;
+  --bg-glass: rgba(14, 21, 40, 0.68);
+
+  /* Editorial Report Reading Surface */
+  --bg-editorial: #F5F7FA;
+  --bg-editorial-card: #FFFFFF;
+  --text-editorial: #0C1222;
+  --text-editorial-muted: #4A556E;
+  --border-editorial: #DCE2EE;
+
+  /* Typography Ink */
+  --text-primary: #F4F6FB;
+  --text-secondary: #C5CEE0;
+  --text-muted: #8492B0;
+
+  /* Brand & Atmospheric Accents */
+  --accent-lime: #D7FF3C;
+  --accent-lime-hover: #E5FF7A;
+  --accent-lime-dim: rgba(215, 255, 60, 0.14);
+
+  --accent-blue: #6C9BFF;
+  --accent-blue-dim: rgba(108, 155, 255, 0.16);
+
+  --accent-violet: #9D8CFF;
+  --accent-violet-dim: rgba(157, 140, 255, 0.16);
+
+  /* Categorical Verification Status Colors */
+  --status-verified: #5CE0A0;
+  --status-verified-bg: rgba(92, 224, 160, 0.14);
+  --status-partial: #F7C948;
+  --status-partial-bg: rgba(247, 201, 72, 0.14);
+  --status-disputed: #FF7566;
+  --status-disputed-bg: rgba(255, 117, 102, 0.15);
+  --status-unverified: #9D8CFF;
+  --status-unverified-bg: rgba(157, 140, 255, 0.15);
+
+  /* Borders & Hairlines */
+  --border-subtle: rgba(197, 206, 224, 0.14);
+  --border-medium: rgba(197, 206, 224, 0.26);
+  --border-lime: rgba(215, 255, 60, 0.45);
+
+  /* Typography Families */
+  --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+
+  /* Spacing & Radii */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-full: 9999px;
+
+  --container-max: 1200px;
+  --container-narrow: 920px;
+
+  /* Atmospheric Shadows */
+  --shadow-card: 0 12px 36px rgba(2, 4, 10, 0.45);
+  --shadow-lime-glow: 0 0 24px rgba(215, 255, 60, 0.18);
+}

@@ -1,0 +1,45 @@
+/**
+ * UNCOVER - Print & PDF Export Stylesheet
+ * Ensures clean high-contrast readable reports without dark ink bleed.
+ */
+
+@media print {
+  @page {
+    margin: 16mm;
+    size: A4;
+  }
+
+  body {
+    background: #FFFFFF !important;
+    color: #0C1222 !important;
+  }
+
+  .no-print,
+  header,
+  footer,
+  nav {
+    display: none !important;
+  }
+
+  .report-shell,
+  .cosmic-card,
+  .editorial-section {
+    background: #FFFFFF !important;
+    color: #0C1222 !important;
+    border: 1px solid #CBD5E1 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    break-inside: avoid;
+  }
+
+  h1, h2, h3, h4, p, span, li, td, th {
+    color: #0C1222 !important;
+  }
+
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.78em;
+    color: #475569 !important;
+    word-break: break-all;
+  }
+}
