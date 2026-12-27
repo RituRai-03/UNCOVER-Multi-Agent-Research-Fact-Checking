@@ -23,6 +23,29 @@ function errorHandler(err, req, res, _next) {
     return sendError(res, 400, "Malformed JSON payload in request body.", "INVALID_JSON");
   }
 
+  // Handle Mongoose invalid ObjectId
+  if (err && err.name === "CastError") {
+    return sendError(res, 400, "Invalid resource identifier format.", "INVALID_ID");
+  }
+
+  // Handle Mongoose duplicate key (E11000)
+  if (err && err.code === 11000) {
+    const dupField = err.keyPattern ? Object.keys(err.keyPattern)[0] : "resource";
+    const code = dupField === "email" ? "DUPLICATE_EMAIL" : "DUPLICATE_RESOURCE";
+    const msg = dupField === "email"
+      ? "An account with this email address already exists."
+      : "A record with this identifier already exists.";
+    return sendError(res, 409, msg, code);
+  }
+
+  // Handle Mongoose schema validation errors
+  if (err && err.name === "ValidationError" && err.errors) {
+    const messages = Object.values(err.errors).map((e) => e.message);
+    return sendError(res, 400, messages[0] || "Database validation failed.", "VALIDATION_ERROR", {
+      details: messages
+    });
+  }
+
   // Handle disallowed CORS origin cleanly
   if (err && err.code === "CORS_ORIGIN_DENIED") {
     return sendError(res, 403, err.message, "CORS_ORIGIN_DENIED");
