@@ -1,16 +1,19 @@
 /**
  * UNCOVER - Research Pipeline Controller
- * Dispatches validated multi-agent research requests to executeLivePipeline.
+ * Executes validated 4-agent research pipeline for authenticated users and persists
+ * completed/empty/failed outcomes to MongoDB without mutating agent contracts.
  */
 
 const { getApiSecrets, validateApiSecrets } = require("../config/env");
 const { executeLivePipeline } = require("../services/pipeline");
+const { persistCompletedResearch, persistFailedResearch } = require("../services/persistenceService");
 const ApiError = require("../utils/ApiError");
 
 async function runResearch(req, res, next) {
-  try {
-    const { query, depth = "standard", step = "all", inputData = {} } = req.body;
+  const { query, depth = "standard", step = "all", inputData = {} } = req.body;
+  const userId = req.user && req.user.id;
 
+  try {
     const secretStatus = validateApiSecrets();
     if (!secretStatus.ready) {
       throw new ApiError(
@@ -38,15 +41,27 @@ async function runResearch(req, res, next) {
       { signal: abortController.signal }
     );
 
+    let persistence = { persisted: false };
+    if (userId && (step === "all" || step === "report" || (result && result.isEmptyResult))) {
+      try {
+        persistence = await persistCompletedResearch({ userId, query, depth, result });
+      } catch (dbErr) {
+        persistence = { persisted: false, warning: "Failed to persist research to database." };
+      }
+    }
+
     return res.status(200).json({
       success: true,
       status: "success",
       message: "Research stage completed successfully.",
       step,
+      persistence,
       data: result
     });
   } catch (err) {
-    // Propagate missing secret array nicely when thrown as ApiError
+    if (userId && (step === "all" || step === "research") && err.code !== "MISSING_API_SECRETS") {
+      await persistFailedResearch({ userId, query, depth, errorMessage: err.message });
+    }
     if (err && err.details && err.details.missing) {
       err.missing = err.details.missing;
     }
