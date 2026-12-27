@@ -34,9 +34,9 @@ Every phase of the MERN migration must preserve these exact contracts from the l
 
 ## 3. Phase Schedule
 
-1. **Phase 1 (Current):** Migration branch (`feat/mern-migration`), `.gitignore` secret protection, baseline documentation, root monorepo script prep, and baseline contract verification tests.
-2. **Phase 2:** Backend restructuring into `server/` (Express app, middleware, 4 agents, Tavily/Gemini/pipeline services).
-3. **Phase 3:** MongoDB Atlas + Mongoose models (`User`, `ResearchHistory`, `ResearchReport`) and JWT auth + protected CRUD routes.
+1. **Phase 1 (Completed):** Migration branch (`feat/mern-migration`), `.gitignore` secret protection, baseline documentation, root monorepo script prep, and baseline contract verification tests.
+2. **Phase 2 (Completed):** Backend restructuring into `server/` (Express app, middleware, 4 agents, Tavily/Gemini/pipeline services).
+3. **Phase 3 (Completed):** MongoDB Atlas + Mongoose models (`User`, `ResearchHistory`, `ResearchReport`), JWT + `bcryptjs` auth, protected `/api/v1/research` persistence, and user-owned history/report endpoints.
 4. **Phase 4:** React + Vite `client/` scaffolding, cosmic design tokens, contexts, API service, and routing.
 5. **Phase 5:** Cosmic Landing Page redesign (full-screen hero, astronaut/planets SVG, GSAP scroll storytelling, 4-agent showcase).
 6. **Phase 6:** Intelligence Dashboard redesign (MongoDB stats, Recharts analytics, recent investigations, saved reports).
