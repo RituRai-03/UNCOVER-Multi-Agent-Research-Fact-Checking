@@ -1,347 +1,330 @@
 # UNCOVER — Multi-Agent Research & Fact-Checking Platform
-> **Tagline:** *"Go Beyond Information. Uncover the Truth."*  
-> **Hackathon:** PromptWars X Agent X 2.0  
-> **Problem Statement:** PS03 — Multi-Agent Research & Fact-Checking  
-> **Core Experience:** `OPEN WEBSITE → ENTER TOPIC → SEARCH → AGENTS WORK → GET RESEARCH REPORT`
+
+> **Go Beyond Information. Uncover the Truth.**
+
+UNCOVER is a full-stack MERN (MongoDB, Express, React, Node.js) AI research and fact-checking platform that coordinates four specialized autonomous agents to investigate queries against live web evidence, verify factual claims, surface cross-source contradictions, and compile structured, citation-backed research dossiers.
+
+**Repository:** [RituRai-03/UNCOVER-Multi-Agent-Research-Fact-Checking](https://github.com/RituRai-03/UNCOVER-Multi-Agent-Research-Fact-Checking)  
+**Live Demo:** [UNCOVER Live Deployment](https://uncover-multi-agent-research-fact-checking-functions-41utxajfk.vercel.app/)
 
 ---
 
-## 1. Project Overview
+## Table of Contents
 
-**UNCOVER** is a production-ready, deployment-friendly multi-agent research and factual verification platform designed for academic and intellectual inquiry.
-
-Inspired by the search-first simplicity of **Google Scholar**, UNCOVER eliminates complex multi-step dashboards and confusing configurations:
-1. **Search:** The user enters a research question, factual claim, or topic directly into a central, minimalist search field.
-2. **Autonomous Collaboration:** Four independent AI agents immediately activate in the background to deconstruct the query, retrieve real-time indexed web evidence via Tavily, corroborate claims with empirical certainty, and detect cross-source contradictions.
-3. **Evidence-Backed Report:** The platform compiles and delivers an executive research report complete with key findings, claim verification scorecards, conflict matrices, research limitations, and traceable citations.
-
----
-
-## 2. The Four Independent Autonomous Agents
-
-```
-                        User Research Inquiry
-                                  │
-                                  ▼
-                     ┌─────────────────────────┐
-                     │   01. Research Agent    │
-                     │  (Discovery & Sourcing) │
-                     └────────────┬────────────┘
-                                  │  Retrieved Sources & Extracted Claims
-                                  ▼
-                     ┌─────────────────────────┐
-                     │ 02. Fact-Checker Agent  │
-                     │ (Corroboration & Status)│
-                     └────────────┬────────────┘
-                                  │  Evidence Scorecard & Verbatim Quotes
-                                  ▼
-                     ┌─────────────────────────┐
-                     │  03. Conflict Analyst   │
-                     │ (Discrepancy Detection) │
-                     └────────────┬────────────┘
-                                  │  Cross-Source Confrontation Matrix
-                                  ▼
-                     ┌─────────────────────────┐
-                     │ 04. Report Generator    │
-                     │  (Synthesis & Dossier)  │
-                     └────────────┬────────────┘
-                                  │
-                                  ▼
-              Executive Research Report (Print / PDF / Copy)
-```
-
-### Agent Responsibilities:
-
-1. **Research Agent (`ResearchAgent.js`)**:
-   - Decomposes the research question into targeted query branches.
-   - Queries live indexed web sources using the **Tavily Search API**.
-   - Gathers authentic source titles, URLs, publishers, publication dates, and authoritative snippets.
-   - Extracts atomic, testable empirical claims anchored to primary sources.
-
-2. **Fact-Checker Agent (`FactCheckerAgent.js`)**:
-   - Rigorously tests each claim strictly against the collected evidence corpus using Google Gemini structured reasoning.
-   - Enforces evidence-based evaluation (never verifies based on prior model memory alone).
-   - Assigns one of four categorical statuses:
-     - `SUPPORTED` (`VERIFIED`): Directly corroborated by credible sources with concordant data.
-     - `PARTIALLY SUPPORTED` (`PARTIALLY_VERIFIED`): Core premise supported, but key caveats, figures, or scopes diverge.
-     - `CONTRADICTED` (`DISPUTED`): Direct contradiction or refuted premise detected across authoritative records.
-     - `INSUFFICIENT EVIDENCE` (`UNVERIFIED`): Insufficient or zero empirical corroboration in the collected index.
-   - Extracts verbatim supporting and refuting quotes with certainty percentages.
-
-3. **Conflict Analyst Agent (`ConflictAnalystAgent.js`)**:
-   - Pinpoints analytical friction between diverse sources (e.g. measurement differences such as DC peak nameplate capacity vs. AC grid-injected power; acute attentional fatigue vs. permanent structural brain alteration; surrogate endpoints vs. long-term mortality).
-   - Generates a side-by-side confrontation matrix detailing Source A vs. Source B positions and root-cause explanations.
-   - If no conflict exists, clearly documents empirical consensus.
-
-4. **Report Generator Agent (`ReportGeneratorAgent.js`)**:
-   - Assembles an executive-grade briefing dossier featuring:
-     - Executive summary grounded in verified facts.
-     - Key corroborated empirical findings.
-     - Categorized claim hierarchy with quotes.
-     - Cross-source conflict analysis.
-     - Research limitations and scope boundaries.
-     - Balanced, objective conclusion.
-     - Clickable, numbered references with citation keys (`[1]`, `[2]`).
+1. [Problem Statement](#1-problem-statement)
+2. [Project Overview](#2-project-overview)
+3. [Four-Agent Architecture](#3-four-agent-architecture)
+4. [End-to-End Workflow](#4-end-to-end-workflow)
+5. [Technology Stack](#5-technology-stack)
+6. [System Architecture & Implementation](#6-system-architecture--implementation)
+7. [Features](#7-features)
+8. [Project Structure](#8-project-structure)
+9. [Installation & Local Setup](#9-installation--local-setup)
+10. [API Documentation](#10-api-documentation)
+11. [Testing & Build Verification](#11-testing--build-verification)
+12. [Deployment](#12-deployment)
+13. [License](#13-license)
 
 ---
 
-## 3. Technology Stack & Strict Brand Palette
+## 1. Problem Statement
 
-- **Frontend:** Pure HTML5, CSS3, Vanilla JavaScript (ES6+ Modules). **Strictly zero** React, Next.js, Vue, Angular, Bootstrap, or Tailwind.
-- **Backend:** Firebase Cloud Functions (Node.js 20 / 22 runtime, serverless HTTPS API).
-- **Hosting:** Firebase Hosting with native `/api/**` rewrite to Cloud Functions.
-- **AI Intelligence:** Google Gemini API (`gemini-1.5-flash` / `gemini-2.5-flash`).
-- **Web Grounding:** Tavily Search API.
-- **Client Storage:** LocalStorage via `StorageService` for research history, active state, and user preferences.
-- **Brand Palette (Strict 60:30:10 Rule):**
-  - **60% Brown:** Primary Brown (`#654332`), Dark Brown (`#38251E`), Secondary Brown (`#896750`).
-  - **30% Cream:** Cream Base (`#F5EBDD`), Ivory Canvas (`#FFFDF8`), Subtle Cream (`#FAF4EB`).
-  - **10% Baby Blue:** Signature Baby Blue (`#A9D5E8`), Pale Blue (`#DCECF2`), Deep Blue (`#78B3CD`). Zero purple, pink, or neon accents.
+Online research frequently involves fragmented sources, unverified assertions, conflicting statistics, and single-pass AI summaries that obscure uncertainty. Traditional manual workflows require researchers, analysts, and students to independently:
+
+- Search across multiple external sources and publications.
+- Extract testable factual claims from unstructured articles.
+- Cross-check each claim against supporting or refuting evidence.
+- Identify methodological discrepancies and conflicting findings.
+- Evaluate source provenance and organize conclusions into a traceable report.
+
+UNCOVER addresses these challenges by separating **evidence retrieval**, **claim verification**, **conflict analysis**, and **report synthesis** into four distinct AI agents governed by a transparent orchestration pipeline.
 
 ---
 
-## 4. Secure API Key & Secret Management
+## 2. Project Overview
 
-UNCOVER strictly enforces **zero frontend secret exposure**. All API keys for Tavily and Google Gemini are stored and accessed **only on the Firebase Cloud Functions backend** via Firebase Secret Manager.
+UNCOVER is built for researchers, analysts, journalists, and technical teams who need inspectable, evidence-grounded answers rather than opaque summaries.
 
-### Required Backend Secrets:
-- `TAVILY_API_KEY`: API key from [Tavily](https://tavily.com/).
-- `GEMINI_API_KEY`: API key from [Google AI Studio](https://aistudio.google.com/).
+- **Evidence-First Verification:** Claims are evaluated strictly against retrieved web snippets and cited sources rather than ungrounded model recall.
+- **Transparent Disagreement:** Conflicting estimates and methodological differences are surfaced side-by-side instead of being flattened into false consensus.
+- **Persistent User Dossiers:** Authenticated users can archive, search, filter, revisit, export (Markdown / Print-PDF), and delete their investigations in MongoDB Atlas.
+- **Offline Demo Mode:** Includes pre-compiled benchmark datasets (`client/src/utils/demoDatasets.js`) so the workspace and report explorer can be demonstrated without consuming live API quotas.
 
-### Setting Secrets via Firebase CLI:
-Run these commands in your terminal (never commit secrets to git):
+---
 
-```bash
-# 1. Log in to Firebase CLI
-firebase login
+## 3. Four-Agent Architecture
 
-# 2. Set your Firebase project
-firebase use <your-project-id>
+The backend orchestrator (`server/src/services/pipeline.js`) coordinates four sequential agents (`server/src/agents/`), supporting both single-step execution (`research` → `factchecker` → `conflict` → `report`) and full end-to-end execution (`step: "all"`):
 
-# 3. Securely set the Tavily API Key
-firebase functions:secrets:set TAVILY_API_KEY
-
-# 4. Securely set the Gemini API Key
-firebase functions:secrets:set GEMINI_API_KEY
+```mermaid
+flowchart LR
+    Q[User Research Query] --> A1[1. ResearchAgent<br/>Tavily Search + Claim Extraction]
+    A1 -->|Sources & Atomic Claims| A2[2. FactCheckerAgent<br/>Gemini Evidence Evaluation]
+    A2 -->|Verdicts & Verbatim Quotes| A3[3. ConflictAnalystAgent<br/>Disagreement & Consensus Matrix]
+    A3 -->|Conflicts & Limitations| A4[4. ReportGeneratorAgent<br/>Structured Dossier Synthesis]
+    A4 --> DB[(MongoDB Atlas<br/>History & Report)]
 ```
 
-### Local Development with Secrets:
-For running Firebase Emulators locally without Secret Manager, create `functions/.env.local` (already ignored by `.gitignore`):
+### Agent Responsibilities
 
-```bash
-# Inside functions/.env.local (NEVER commit this file)
-TAVILY_API_KEY=your_tavily_api_key_here
-GEMINI_API_KEY=your_gemini_api_key_here
+1. **`ResearchAgent` (`server/src/agents/ResearchAgent.js`)**
+   - Uses Google Gemini (`server/src/services/gemini.js`) to decompose the user query into targeted search branches and uses Tavily Search (`server/src/services/tavily.js`) to retrieve live web sources, publisher domains, snippets, and topic images.
+   - Extracts atomic, testable claims anchored to normalized source IDs.
+2. **`FactCheckerAgent` (`server/src/agents/FactCheckerAgent.js`)**
+   - Evaluates each extracted claim strictly against the retrieved source corpus.
+   - Categorizes claims into `VERIFIED`, `PARTIALLY_VERIFIED`, `DISPUTED`, or `UNVERIFIED` alongside rationales, confidence scores, and supporting/contradicting source references.
+3. **`ConflictAnalystAgent` (`server/src/agents/ConflictAnalystAgent.js`)**
+   - Compares fact-checked claims and retrieved evidence to detect empirical contradictions or methodological divergence (e.g., differing measurement definitions or study scopes).
+   - Produces structured `Source A` vs. `Source B` comparisons, severity ratings, and an overall consensus assessment.
+4. **`ReportGeneratorAgent` (`server/src/agents/ReportGeneratorAgent.js`)**
+   - Compiles the executive summary, key findings, categorized claims, conflict matrix, limitations, and clickable citations into a standardized dossier schema.
+   - Preserves partial evidence cleanly if downstream stages encounter transient external API errors.
+
+---
+
+## 4. End-to-End Workflow
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Client as React + Vite Client
+    participant API as Express API (/api/v1)
+    participant Pipeline as 4-Agent Orchestrator
+    participant External as Tavily & Gemini APIs
+    participant DB as MongoDB Atlas
+
+    User->>Client: 1. Open UNCOVER & Register / Sign In
+    Client->>API: POST /api/v1/auth/login
+    API->>DB: Verify User & bcryptjs hash
+    API-->>Client: Signed JWT Access Token
+
+    User->>Client: 2. Submit Research Query in Workspace
+    loop Stages: research -> factchecker -> conflict -> report
+        Client->>API: POST /api/v1/research (Bearer JWT)
+        API->>Pipeline: executeLivePipeline(step, query, depth, inputData)
+        Pipeline->>External: Tavily Search / Gemini Reasoning
+        External-->>Pipeline: Sources, Verdicts, Conflicts, Report
+        Pipeline-->>API: Structured Stage Output
+        API-->>Client: JSON Stage Result
+    end
+
+    API->>DB: Persist ResearchHistory & ResearchReport (userId-scoped)
+    Client-->>User: 3. Interactive Report, Charts, Sources & Export
 ```
 
+1. User opens UNCOVER and explores the scroll-driven landing experience (`/`).
+2. User registers (`/register`) or signs in (`/login`), receiving a JWT Bearer token stored client-side (`AuthContext`).
+3. User submits a query and depth (`standard` or `deep`) in the protected Workspace (`/workspace`).
+4. `ResearchContext` sequentially dispatches `step` requests (`research`, `factchecker`, `conflict`, `report`) to `POST /api/v1/research` so each agent's real progress updates honestly in the UI.
+5. On completion (or empty/failed terminal states), the backend persists `ResearchHistory` and `ResearchReport` records scoped to the authenticated user in MongoDB Atlas.
+6. User inspects the generated dossier (`/report/:id`) with interactive claim filters, conflict comparisons, Recharts visualizations, source explorer, Markdown download, and print/PDF layout, or revisits saved investigations in `/history`.
+
 ---
 
-## 5. Local Development & Quick Start
+## 5. Technology Stack
 
-### Prerequisites:
-- Node.js version 18 or higher (Node 20+ recommended).
-- Firebase CLI (`npm install -g firebase-tools` or via `npx firebase-tools`).
+| Layer | Technologies & Libraries | Purpose in UNCOVER |
+| :--- | :--- | :--- |
+| **Frontend** | React 18, Vite 6, React Router 6 | Component UI, route-level `React.lazy()` code splitting, and SPA routing |
+| **Motion & Charts** | GSAP + ScrollTrigger, Framer Motion, Recharts, Lucide React | Scrubbed scroll choreography on `/`, panel transitions, claim/source charts, and icons |
+| **Backend** | Node.js (18+), Express 4, Zod | Modular REST API (`/api/v1`), request validation, and centralized error handling |
+| **Database & Auth** | MongoDB Atlas, Mongoose 9, `jsonwebtoken`, `bcryptjs` | Persistent `User`, `ResearchHistory`, and `ResearchReport` models, salted password hashing, and JWT sessions |
+| **Security** | Helmet, CORS allowlist, `express-rate-limit` | Security headers, origin enforcement, and IP rate limiting on API, research, and password reset routes |
+| **AI & Search** | Google Gemini API, Tavily Search API | Structured multi-agent reasoning, JSON recovery, and real-time web source grounding |
+| **Email & Hosting** | Resend REST API, Vercel, Render | Transactional password-reset emails, static SPA hosting (Vercel), and Node.js API hosting (Render) |
 
-### Quick Start Commands:
+---
 
-```bash
-# 1. Install backend dependencies:
-npm --prefix functions install
+## 6. System Architecture & Implementation
 
-# 2. Run automated tests (backend + frontend):
-npm test
-
-# 3. Option A: Run Static Frontend (Demo Mode):
-npm start
-# Open http://localhost:3000 in your browser. Demo mode operates 100% offline!
-
-# 4. Option B: Run Full Local Stack with Firebase Emulators:
-npm run serve
-# Or: firebase emulators:start
+```mermaid
+flowchart TB
+    Browser[User Browser] -->|Static SPA + /api/* Rewrite| Vercel[Vercel Frontend<br/>client/dist]
+    Vercel -->|HTTPS Proxy /api/*| Render[Render Express API<br/>server/src/server.js]
+    Render -->|Mongoose| Atlas[(MongoDB Atlas<br/>uncover)]
+    Render -->|Web Grounding| Tavily[Tavily Search API]
+    Render -->|Reasoning| Gemini[Google Gemini API]
+    Render -->|Reset Emails| Resend[Resend API]
 ```
 
----
-
-## 6. Pre-Packaged Demo Scenarios (Offline Verification)
-
-UNCOVER includes **5 authentic pre-compiled empirical benchmark scenarios** that run completely offline without requiring API keys:
-
-1. **AI in Education:** Generative AI in Classrooms — Personalized Learning Gains vs. Cognitive Offloading.
-2. **Climate & Energy:** Global Solar Photovoltaic Capacity — 2.0 Terawatt Milestone Assessment (2024).
-3. **Cognitive Science:** Social Media Algorithms and Cognitive Attention Span — State Fatigue vs. Trait Deficit.
-4. **Physics & Computing:** Quantum Computational Advantage Status — Practical Utility vs. Classical Benchmarks.
-5. **Public Health:** Dietary Sodium Restriction & J-Curve Mortality Debate.
+- **Frontend/Backend Communication:** `client/src/services/api.js` routes requests through `VITE_API_BASE_URL` (default `/api/v1`), proxied locally by Vite (`client/vite.config.js`) to `http://127.0.0.1:5000` and in production by `client/vercel.json` to Render.
+- **Authentication & Session Invalidation:** `jwtService.js` signs tokens with a `tv` (`tokenVersion`) claim. `requireAuth` (`authMiddleware.js`) verifies the token signature, checks `tokenVersion` against the `User` document, and attaches `req.user`.
+- **Password Recovery:** `POST /api/v1/auth/forgot-password` generates a 32-byte `crypto.randomBytes` token, stores only its SHA-256 hash with a 15-minute expiration, emails a reset link via `emailService.js` (Resend), and returns a generic `200` response regardless of email existence. `POST /api/v1/auth/reset-password` validates the token, hashes the new password with `bcryptjs`, clears the reset fields, and increments `tokenVersion` to invalidate prior JWT sessions.
+- **Ownership & Error Handling:** `historyController.js` and `reportController.js` scope all queries and deletions by `{ _id, userId: req.user.id }` and validate MongoDB ObjectIds. `errorHandler.js` formats consistent JSON errors without leaking stack traces or secrets in production.
 
 ---
 
-## 7. Automated Test Suite
+## 7. Features
 
-UNCOVER features an automated test harness covering backend contracts, security boundaries, and agent state machines:
-
-```bash
-# Run all automated tests:
-npm test
-
-# Run backend tests only:
-npm run test:backend
-
-# Run frontend orchestrator tests only:
-npm run test:frontend
-```
-
-### Test Coverage (18 Passed, 0 Failed):
-- Secret omission rejection (`MISSING_TAVILY_KEY`, `MISSING_GEMINI_KEY`).
-- Query validation (empty, < 3 chars, > 500 chars).
-- Strict 4-tier verification status enforcement (`VERIFIED`, `PARTIALLY_VERIFIED`, `DISPUTED`, `UNVERIFIED`).
-- Tavily URL normalization, publisher domain extraction, and citation numbering.
-- End-to-end multi-agent pipeline contract with mock responses.
-- Offline Demo pipeline execution with all 4 agents completing.
-- Honest live error handling when backend is unreachable (zero fake completion).
-- Query keyword matcher mapping to authentic benchmark datasets.
-- StorageService LocalStorage persistence and fallback behavior.
+- **Account Management:** Registration with email normalization and password-strength rules, login, profile/telemetry view (`/profile`), and logout cleanup.
+- **Password Recovery:** Dedicated `/forgot-password` and `/reset-password?token=...` pages with Resend email delivery, 15-minute single-use tokens, and automatic session invalidation.
+- **Live 4-Agent Research Workspace:** Query validation, `standard` vs. `deep` depth, real-time stage status, elapsed timer, abort/cancel support, and partial-output recovery.
+- **Interactive Dossier & Visualizations:** Filterable claim verification cards, side-by-side conflict comparisons, Recharts distribution charts, source provenance cards, Markdown export, and print/PDF styling.
+- **MongoDB Research History:** Keyword search, status filtering (`COMPLETED`, `PARTIAL`, `EMPTY_RESULTS`, `FAILED`), report reopening, and delete confirmation modal.
+- **Scroll-Driven Landing Experience:** Six contrasting editorial scenes on `/` with GSAP ScrollTrigger choreography and `prefers-reduced-motion` support.
 
 ---
 
-## 8. MERN Stack Architecture & Local Setup (`feat/mern-migration`)
-
-In addition to the legacy static (`public/`) and Firebase/Express (`functions/`) stack, UNCOVER includes a full **MERN Stack** implementation (`client/` + `server/`):
-
-- **Frontend (`client/`):** React 18, Vite 6, React Router 6 (route-level `React.lazy()` + `Suspense`), GSAP + ScrollTrigger, Framer Motion, Recharts, Lucide React.
-- **Backend (`server/`):** Node.js, Express 4, Helmet, CORS allowlist, express-rate-limit, Zod validation, centralized error handling.
-- **Database & Auth:** MongoDB Atlas via Mongoose (`User`, `ResearchHistory`, `ResearchReport`), `bcryptjs` password hashing, and JWT Bearer authentication.
-- **AI & Search:** Preserved 4-agent pipeline (`ResearchAgent`, `FactCheckerAgent`, `ConflictAnalystAgent`, `ReportGeneratorAgent`) using Tavily Search API and Google Gemini API.
-
-### Folder Structure
+## 8. Project Structure
 
 ```text
 UNCOVER-Multi-Agent-Research-Fact-Checking/
-├── client/                  # React + Vite frontend
+├── client/                         # Active MERN React + Vite frontend
 │   ├── src/
-│   │   ├── assets/          # Cosmic visual assets & SVG emblems
-│   │   ├── components/      # Common, Workspace, and Report components
-│   │   ├── context/         # AuthContext & ResearchContext
-│   │   ├── layouts/         # MainLayout
-│   │   ├── pages/           # Landing, Login, Register, Workspace, History, Report, Profile, NotFound
-│   │   ├── services/        # Centralized API, Auth, and Research HTTP clients
-│   │   ├── styles/          # Design tokens, global styles, print styles, landing styles
-│   │   ├── tests/           # Vitest + React Testing Library suite
-│   │   └── utils/           # Demo datasets & report normalizer/markdown exporter
-│   └── vite.config.js
-├── server/                  # Modular Express + MongoDB Atlas backend
+│   │   ├── assets/                 # Cosmic images (assets/images/) & SVG emblems
+│   │   ├── components/             # common/, workspace/, report/ UI modules
+│   │   ├── context/                # AuthContext.jsx & ResearchContext.jsx
+│   │   ├── layouts/                # MainLayout.jsx
+│   │   ├── pages/                  # Lazy-loaded routes (Landing, Login, Register, Forgot/Reset Password, Workspace, History, Report, Profile, NotFound)
+│   │   ├── services/               # api.js, authService.js, researchService.js
+│   │   ├── styles/                 # tokens.css, global.css, landing.css, print.css
+│   │   ├── tests/                  # Vitest + React Testing Library suite
+│   │   └── utils/                  # demoDatasets.js & reportMapper.js
+│   ├── index.html
+│   ├── package.json
+│   ├── vercel.json                 # Vercel SPA fallback & /api/:path* rewrite
+│   └── vite.config.js              # Dev proxy, Vitest config & manualChunks splitting
+├── server/                         # Active MERN Express + MongoDB backend
 │   ├── src/
-│   │   ├── config/          # Environment validation & MongoDB connection lifecycle
-│   │   ├── controllers/     # Auth, Health, Research, Report controllers
-│   │   ├── middleware/      # JWT auth, CORS, rate limiter, logger, error handler
-│   │   ├── models/          # User, ResearchHistory, ResearchReport Mongoose schemas
-│   │   ├── routes/          # /api/v1 & /api route mounts
-│   │   ├── services/        # Preserved 4-agent orchestrator, Gemini, Tavily, auth, persistence
-│   │   └── validators/      # Zod request schemas
-│   └── tests/               # Server foundation, AI compatibility, and Auth/DB tests
-├── public/                  # Legacy vanilla frontend (preserved)
-├── functions/               # Legacy Firebase/Express backend (preserved)
-└── docs/                    # Migration plan and architecture notes
+│   │   ├── agents/                 # ResearchAgent, FactCheckerAgent, ConflictAnalystAgent, ReportGeneratorAgent
+│   │   ├── config/                 # env.js & database.js (MongoDB Atlas lifecycle)
+│   │   ├── controllers/            # auth, health, research, history, report controllers
+│   │   ├── middleware/             # authMiddleware, corsConfig, rateLimiter, requestLogger, validateRequest, errorHandler
+│   │   ├── models/                 # User.js, ResearchHistory.js, ResearchReport.js
+│   │   ├── routes/                 # index.js, authRoutes, healthRoutes, researchRoutes, reportRoutes
+│   │   ├── services/               # pipeline.js, gemini.js, tavily.js, emailService.js, jwtService.js, passwordService.js, persistenceService.js
+│   │   ├── utils/                  # ApiError.js & apiResponse.js
+│   │   ├── validators/             # authValidator.js & researchValidator.js (Zod)
+│   │   ├── app.js                  # Express app factory
+│   │   └── server.js               # HTTP server + MongoDB bootstrap
+│   ├── tests/                      # app.foundation, ai.compatibility, auth.database, passwordReset tests
+│   ├── .env.example
+│   └── package.json
+├── public/                         # Legacy vanilla HTML/CSS/JS frontend (preserved)
+├── functions/                      # Legacy Firebase Functions / Express backend (preserved)
+├── test/ & tests/                  # Legacy & Phase 1 baseline smoke test suites
+├── .gitignore
+├── package.json                    # Root scripts for tests & legacy/MERN runners
+└── README.md
 ```
 
-### Environment Variables (Server-Side Only)
+---
 
-Copy `server/.env.example` to `server/.env` and configure:
+## 9. Installation & Local Setup
 
-- `NODE_ENV` (`development` or `production`)
-- `PORT` (default `5000`)
-- `CLIENT_URL` / `ALLOWED_ORIGINS` (CORS allowlist, e.g. `http://localhost:5173`)
-- `MONGODB_URI` (MongoDB Atlas connection string targeting the `uncover` database)
-- `JWT_SECRET` (strong random secret for signing JWT access tokens)
-- `JWT_EXPIRES_IN` (e.g. `7d`)
-- `TAVILY_API_KEY` (Tavily Search API key)
-- `GEMINI_API_KEY` (Google Gemini API key)
-- `GEMINI_MODEL` (e.g. `gemini-3.1-flash-lite`)
-- `RESEND_API_KEY` (Resend API key for password reset emails)
-- `RESEND_FROM_EMAIL` (Verified Resend sender address, e.g. `UNCOVER <noreply@yourdomain.com>`)
+### Prerequisites
+- **Node.js** `>= 18` (Node 20+ recommended)
+- **MongoDB Atlas** cluster (or local MongoDB URI)
+- API keys for **Tavily**, **Google Gemini**, and **Resend** (for password reset emails)
 
-Optional frontend override (`client/.env.example` → `client/.env`):
-- `VITE_API_BASE_URL` (defaults to `/api/v1`, proxied by Vite in local dev to `http://127.0.0.1:5000`)
-
-### Running the MERN Stack Locally
+### 1. Clone & Install Dependencies
 
 ```bash
-# 1. Install dependencies (root, server, client)
+git clone https://github.com/RituRai-03/UNCOVER-Multi-Agent-Research-Fact-Checking.git
+cd UNCOVER-Multi-Agent-Research-Fact-Checking
+
 npm --prefix server install
 npm --prefix client install
+```
 
-# 2. Start the Express + MongoDB Atlas backend (port 5000)
+### 2. Configure Local Environment Variables
+
+Copy the example templates and populate your own local credentials (never commit `.env` files):
+
+```bash
+cp server/.env.example server/.env
+cp client/.env.example client/.env
+```
+
+**Server environment variables (`server/.env`, see [server/.env.example](file:///d:/UNCOVER-Multi-Agent-Research-Fact-Checking/server/.env.example)):**
+
+| Variable | Purpose |
+| :--- | :--- |
+| `NODE_ENV` | `development` or `production` |
+| `PORT` | Backend server port (default `5000`) |
+| `CLIENT_URL` | Canonical frontend URL used for CORS and password-reset links (e.g. `http://localhost:5173`) |
+| `ALLOWED_ORIGINS` | Comma-separated list of allowed frontend origins |
+| `MONGODB_URI` | MongoDB Atlas connection string |
+| `JWT_SECRET` | Random secret string (`>= 16` chars) for signing JWTs |
+| `JWT_EXPIRES_IN` | Token lifetime (default `7d`) |
+| `TAVILY_API_KEY` | Tavily Search API key |
+| `GEMINI_API_KEY` | Google Gemini API key |
+| `GEMINI_MODEL` | Gemini model identifier (default `gemini-3.1-flash-lite`) |
+| `RESEND_API_KEY` | Resend API key for password reset emails |
+| `RESEND_FROM_EMAIL` | Verified Resend sender address |
+
+**Client environment variables (`client/.env`, see [client/.env.example](file:///d:/UNCOVER-Multi-Agent-Research-Fact-Checking/client/.env.example)):**
+- `VITE_API_BASE_URL` — Defaults to `/api/v1` (proxied to `http://127.0.0.1:5000` in local development).
+
+### 3. Run Locally
+
+```bash
+# Terminal 1 — Start Express + MongoDB Atlas backend (http://localhost:5000)
 npm --prefix server run dev
 
-# 3. Start the React + Vite frontend (port 5173, in a second terminal)
+# Terminal 2 — Start React + Vite frontend (http://localhost:5173)
 npm --prefix client run dev
 ```
 
-### Running All Tests & Production Build
+---
+
+## 10. API Documentation
+
+All routes are mounted under `/api/v1` (with `/api` compatibility alias). Protected routes require `Authorization: Bearer <token>`.
+
+| Method | Endpoint | Auth | Description & Response |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/v1/health` | Public | Returns `{ success, status ("healthy" \| "degraded"), database, liveApisReady }` |
+| `POST` | `/api/v1/auth/register` | Public | Body `{ name, email, password }` → `201` `{ user, token }` |
+| `POST` | `/api/v1/auth/login` | Public | Body `{ email, password }` → `200` `{ user, token }` |
+| `POST` | `/api/v1/auth/forgot-password` | Public | Body `{ email }` → `200` generic confirmation (rate-limited, 15m SHA-256 token via Resend) |
+| `POST` | `/api/v1/auth/reset-password` | Public | Body `{ token, password }` → `200` confirmation, updates hash & invalidates prior JWTs |
+| `GET` | `/api/v1/auth/me` | Bearer JWT | Returns `{ user }` for the authenticated session |
+| `POST` | `/api/v1/research` | Bearer JWT | Body `{ step, query, depth, inputData }` → `200` `{ step, persistence, data }` |
+| `GET` | `/api/v1/research/history` | Bearer JWT | Query `status`, `q`, `page`, `limit` → `200` `{ items, pagination }` |
+| `GET` | `/api/v1/research/history/:id` | Bearer JWT | Returns `{ item }` if owned by `req.user.id` |
+| `DELETE` | `/api/v1/research/history/:id` | Bearer JWT | Deletes owned history item and linked report |
+| `GET` | `/api/v1/reports` | Bearer JWT | Lists saved `{ reports, pagination }` for `req.user.id` |
+| `GET` | `/api/v1/reports/:id` | Bearer JWT | Returns `{ report }` by report ID or history ID for `req.user.id` |
+
+---
+
+## 11. Testing & Build Verification
+
+### Server, Legacy & Smoke Tests (Node built-in `assert` runner)
 
 ```bash
-# Server + legacy backend/frontend + baseline smoke tests
+# Run all server tests + legacy backend/frontend tests + baseline smoke tests
 npm test
 
-# Client Vitest test suite
+# Run MERN server tests only (app.foundation, ai.compatibility, auth.database, passwordReset)
+npm --prefix server test
+```
+
+### Client Tests & Production Build (Vitest + Vite)
+
+```bash
+# Run Vitest + React Testing Library suite (api, landing, routingAndAuth, passwordReset, workspaceAndHistory, report)
 npm --prefix client test
 
-# Client production build (outputs to client/dist/)
+# Build optimized production bundle (outputs to client/dist/)
 npm --prefix client run build
 ```
 
-### REST API Endpoints (`/api/v1`)
-
-| Method | Endpoint | Auth | Description |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/v1/health` | Public | Reports live MongoDB connection health (`healthy` / `degraded`) and API key readiness |
-| `POST` | `/api/v1/auth/register` | Public | Registers a new user with normalized email, bcryptjs hash, and JWT |
-| `POST` | `/api/v1/auth/login` | Public | Authenticates user credentials and returns a signed JWT |
-| `POST` | `/api/v1/auth/forgot-password` | Public | Generates a 15-minute single-use SHA-256 reset token and sends a Resend email (generic response) |
-| `POST` | `/api/v1/auth/reset-password` | Public | Validates reset token & password strength, updates bcryptjs hash, invalidates prior sessions |
-| `GET` | `/api/v1/auth/me` | Bearer JWT | Returns the authenticated user's profile |
-| `POST` | `/api/v1/research` | Bearer JWT | Executes a 4-agent research stage and persists history + report |
-| `GET` | `/api/v1/research/history` | Bearer JWT | Lists authenticated user's research history (filterable by `status` and `q`) |
-| `GET` | `/api/v1/research/history/:id` | Bearer JWT | Retrieves a specific owned history item |
-| `DELETE` | `/api/v1/research/history/:id` | Bearer JWT | Deletes an owned history item and its linked report |
-| `GET` | `/api/v1/reports` | Bearer JWT | Lists authenticated user's saved research reports |
-| `GET` | `/api/v1/reports/:id` | Bearer JWT | Retrieves an owned research report by report ID or history ID |
-
-### Production Deployment Notes
-
-- **Legacy Deployment (currently live on `main`):**
-  - Frontend: `https://uncover-multi-agent-research-fact-c.vercel.app/`
-  - Backend: `https://uncover-backend-d8tn.onrender.com/`
-- **MERN Deployment (`feat/mern-migration`):**
-  - Deploy `server/` as a Node.js Web Service (`npm start` in `server/`) with `MONGODB_URI`, `JWT_SECRET`, `TAVILY_API_KEY`, `GEMINI_API_KEY`, `CLIENT_URL`, and `ALLOWED_ORIGINS` set in the host's environment settings.
-  - Deploy `client/` as a static Vite build (`npm run build` in `client/`, output `client/dist/`) with `VITE_API_BASE_URL` (or platform rewrites) pointing to the deployed MERN API.
-  - **Known Limitations:** External live research depends on Tavily and Gemini API quotas; live browser visual verification of scroll animations requires a real browser session.
+> **Note:** Backend database/auth/password-reset tests use isolated Mongoose stubs and mocked email delivery, and AI compatibility tests mock external Tavily/Gemini HTTP calls so automated suites never mutate production Atlas data or send real emails.
 
 ---
 
-## 9. Legacy Firebase Production Deployment Instructions
+## 12. Deployment
 
-Deploying the legacy Firebase setup:
+- **Frontend (Vercel):** Deployed from `client/` (`npm run build`, output `dist/`). [client/vercel.json](file:///d:/UNCOVER-Multi-Agent-Research-Fact-Checking/client/vercel.json) proxies `/api/:path*` to the Render backend and rewrites all non-API routes (`/((?!api/).*)`) to `/index.html` for React Router deep links such as `/login` and `/reset-password`.
+- **Backend (Render):** Deployed from `server/` (`npm start` → `node src/server.js`). Configure `MONGODB_URI`, `JWT_SECRET`, `TAVILY_API_KEY`, `GEMINI_API_KEY`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `CLIENT_URL`, and `ALLOWED_ORIGINS` directly in the Render environment dashboard.
+- **Database (MongoDB Atlas):** Stores `users`, `researchhistories`, and `researchreports` collections in the `uncover` database.
 
-```bash
-# 1. Log in to Firebase CLI
-firebase login
-
-# 2. Select your Firebase project
-firebase use <your-project-id>
-
-# 3. Deploy Cloud Functions and Hosting together
-firebase deploy
-
-# Or deploy individually:
-firebase deploy --only functions
-firebase deploy --only hosting
-```
-
-Your live web application will be accessible at:  
-`https://<your-project-id>.web.app`
+**Live Demo:** [https://uncover-multi-agent-research-fact-checking-functions-41utxajfk.vercel.app/](https://uncover-multi-agent-research-fact-checking-functions-41utxajfk.vercel.app/)
 
 ---
 
-## 10. License
+## 13. License
 
-Built for **PromptWars X Agent X 2.0 (Problem Statement PS03)**.  
-Released under the MIT License.
+Released under the [MIT License](https://opensource.org/licenses/MIT).
