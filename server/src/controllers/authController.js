@@ -154,7 +154,9 @@ function createForgotPasswordHandler(options = {}) {
       await user.save();
 
       const { clientUrl } = getEmailConfig();
-      const resetUrl = `${clientUrl}/reset-password?token=${encodeURIComponent(rawToken)}`;
+      const resetUrlObj = new URL("/reset-password", `${clientUrl}/`);
+      resetUrlObj.searchParams.set("token", rawToken);
+      const resetUrl = resetUrlObj.toString();
 
       try {
         await emailSender({

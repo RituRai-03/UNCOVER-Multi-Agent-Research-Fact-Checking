@@ -130,11 +130,13 @@ function validateApiSecrets() {
 function getEmailConfig() {
   const apiKey = process.env.RESEND_API_KEY ? process.env.RESEND_API_KEY.trim() : "";
   const fromEmail = process.env.RESEND_FROM_EMAIL ? process.env.RESEND_FROM_EMAIL.trim() : "";
-  const clientUrl = (process.env.CLIENT_URL || "http://localhost:5173").trim().replace(/\/$/, "");
+  const rawClientUrl = (process.env.CLIENT_URL || process.env.FRONTEND_URL || "http://localhost:5173")
+    .trim()
+    .replace(/\/+$/, "");
   return {
     apiKey,
     fromEmail,
-    clientUrl,
+    clientUrl: rawClientUrl,
     configured: Boolean(apiKey && fromEmail)
   };
 }
